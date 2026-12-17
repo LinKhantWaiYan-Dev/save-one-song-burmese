@@ -302,11 +302,11 @@ function r0(){
     return;
   }
   if(st.phase==='end'||st.phase==='mine'){
-    const today=st.phase==='end',L=today?st.saved:mine;
+    const today=st.phase==='end',L=(today?st.saved:mine).filter((x,i,a)=>a.indexOf(x)===i);
     app.innerHTML=`<div class="center"><h1>${today?(st.done?'Today’s rounds done':'Your songs'):'My saved songs'}</h1><p>${today?`${L.length} saved today.${st.done?' New rounds tomorrow.':''}`:`${L.length} songs saved on this device.`} You have ${mine.length} saved in all.</p>
-    <p>${mine.length>1?`<button class="big" id="bt">⚔ 1 vs 1 battle (${mine.length} songs)</button> `:'<span class="hint">Save 2 or more songs to unlock 1 vs 1 battles.</span> '}<button class="pill" id="home">Home</button></p>
+    <p>${L.length>1?`<button class="big" id="bt">⚔ 1 vs 1 with ${today?'this game’s':'all my'} ${L.length} songs</button> `:'<span class="hint">Save 2 or more songs to unlock 1 vs 1.</span> '}<button class="pill" id="home">Home</button>${!today&&mine.length?' <button class="pill" id="clr">Clear my saved songs</button>':''}</p>
     <ol class="list">${L.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.t)} · ${esc(s.a)}</div><a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Full song on YouTube</a></div></li>`}).join('')}</ol></div>`;
-    $('#bt')&&($('#bt').onclick=battle);$('#home').onclick=home;return;
+    $('#bt')&&($('#bt').onclick=()=>battle(L));$('#home').onclick=home;const cl=$('#clr');if(cl)cl.onclick=()=>{if(cl.dataset.ok){mine=[];lsSet('sos-mine',[]);render()}else{cl.dataset.ok=1;cl.textContent='Tap again to clear all'}};return;
   }
   if(st.phase==='champ'){const b=st.b,rank=[b.queue[0],...b.out.slice().reverse()],c=byId(rank[0]);
     app.innerHTML=`<div class="center"><p class="lbl">Your number one</p><div class="champ"><img alt="" src="${thumb(rank[0])}"><div><h1><span>${esc(c.my||c.t)}</span></h1><p>${esc(c.t)} · ${esc(c.a)}</p></div></div>
@@ -338,9 +338,9 @@ function startBox(){const p=prog(st.genre),n=dayRounds(st.genre).length;
   ${mine.length?`<button class="pill" id="mine">My saved songs (${mine.length})</button>`:''}`}
 function bindStart(){$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>start(false));$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
 function home(){busy=false;stop();st.phase='start';snap();render()}
-function battle(){const q=mine.slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+function battle(list){if(Array.isArray(list))lastBattle=list.slice();const q=(lastBattle||mine).slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
   st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],cards:[q[0],q[1]],b:{rest:q.slice(2),out:[],done:0,total:q.length-1,stay:null}};snap();render();scrollTo({top:0})}
-let winBusy=false,leaving=false;function win(id){if(winBusy)return;winBusy=true;const b=st.b,i=st.cards.indexOf(id),lose=st.cards[1-i];stop();
+let lastBattle=null,winBusy=false,leaving=false;function win(id){if(winBusy)return;winBusy=true;const b=st.b,i=st.cards.indexOf(id),lose=st.cards[1-i];stop();
   $('#c-'+CSS.escape(lose))?.classList.add(i===1?'out-l':'out-r');$('#c-'+CSS.escape(id))?.classList.add('won');
   setTimeout(()=>{winBusy=false;b.out.push(lose);b.done++;b.wins=b.stay===id?(b.wins||0)+1:1;b.moved=b.stay!==id;b.stay=id;
   const h=ls('sos-h2h',[]);h.push([id,lose,DAY]);lsSet('sos-h2h',h.slice(-500));
