@@ -236,6 +236,7 @@ body{overflow-x:hidden}
 .center .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
 .list a{font-size:13px}
 @media(max-width:700px){.champ{flex-direction:column;text-align:center;margin-top:44px}.champ img{width:200px;height:200px}}
+#startbox.reset{animation:chipon .4s}
 </style>
 </head>
 <body>
@@ -358,7 +359,7 @@ function startBox(){const p=prog(st.genre),n=dayRounds(st.genre).length;
   ${mine.length?`<button class="pill" id="mine">My saved songs (${mine.length})</button>`:''}`}
 let preIds=[];function homeNext(){const DR=dayRounds(st.genre),p=prog(st.genre);return (DR[(p&&p.round<=DR.length?p.round:1)-1]||[]).slice()}
 function preload(){if(st.phase!=='start')return;const DR=dayRounds(st.genre),p=prog(st.genre),r=p&&p.round<=DR.length?p.round:1;warmTo=r-1;warmRounds(r);prep(ahead(r))}
-function bindStart(){preload();$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>start(false));$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
+function bindStart(){preload();$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>{const q=ls('sos-prog',{});delete q[DAY+'|'+(st.genre||'All')];lsSet('sos-prog',q);const sb=$('#startbox');sb.innerHTML=startBox();sb.classList.remove('reset');void sb.offsetWidth;sb.classList.add('reset');bindStart();$('#go')?.focus()});$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
 function home(){busy=false;stop();st.phase='start';snap();render()}
 function battle(list){if(Array.isArray(list))lastBattle=list.slice();const q=(lastBattle||mine).slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
   st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],cards:[q[0],q[1]],b:{rest:q.slice(2),out:[],done:0,total:q.length-1,stay:null}};snap();render();scrollTo({top:0})}
