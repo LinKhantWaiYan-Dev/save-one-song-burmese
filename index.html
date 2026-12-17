@@ -437,12 +437,13 @@ function broken(id){
   const el=$('#c-'+CSS.escape(id));if(el){const t=document.createElement('div');t.innerHTML=cardHTML(n);const ne=t.firstElementChild;el.replaceWith(ne);bind(ne)}
   if(ytReady&&!ytFailed)mk(n,0);
 }
-const PHONE=!!window.matchMedia?.('(max-width:700px),(pointer:coarse)')?.matches,AHEAD=PHONE?2:3,BATCH=6;let warmTo=0;
+const PHONE=!!window.matchMedia?.('(max-width:700px),(pointer:coarse)')?.matches,AHEAD=PHONE?2:3,BATCH=6,KEEP=PHONE?12:30;let warmTo=0;
 function ahead(r){const DR=dayRounds(st.genre),out=[];for(let k=0;k<AHEAD;k++)(DR[r-1+k]||[]).forEach(x=>{if(!out.includes(x))out.push(x)});return out}
 function warmRounds(r){const DR=dayRounds(st.genre);if(r<=warmTo)return;const from=Math.max(warmTo+1,r);for(let k=from;k<from+BATCH;k++)warm(DR[k-1]);warmTo=from+BATCH-1}
 function prep(ids){
-  if(st.phase==='play'){ids=[...ids,...ahead(st.round+1).filter(x=>!ids.includes(x))].slice(0,AHEAD*PER);if(st.round>=warmTo-2)warmRounds(warmTo+1)}
-  else if(st.phase==='battle'&&st.b?.rest?.[0])ids=[...ids,st.b.rest[0]];
+  const add=(a,l)=>l.forEach(x=>{if(!a.includes(x))a.push(x)});
+  if(st.phase==='play'){ids=[...ids,...ahead(st.round+1).filter(x=>!ids.includes(x))].slice(0,AHEAD*PER);add(ids,st.saved.slice(-KEEP));if(st.round>=warmTo-2)warmRounds(warmTo+1)}
+  else if(st.phase==='battle'&&st.b)add(ids=ids.slice(),st.b.rest.slice(0,KEEP));
   preIds=ids.slice();
   if(!ytReady||ytFailed)return;
   for(const k in P)if(!ids.includes(k)){try{P[k].destroy()}catch(e){}delete P[k];delete armed[k];document.getElementById('yp-'+k)?.remove()}
