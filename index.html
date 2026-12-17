@@ -139,6 +139,14 @@ textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px
 #terms .tbox{position:relative;background:#141a45;border:2px solid var(--gold);border-radius:20px;padding:22px 26px;max-width:640px;max-height:88vh;overflow:auto;color:var(--ink);font:15px/1.55 Figtree,sans-serif}
 #terms h2{margin:0 0 4px;color:var(--gold)}#terms h3{margin:16px 0 4px;font-size:16px}#terms p{margin:0}#terms a,.dev a{color:var(--gold)}
 #terms .draft{color:var(--mute);font-size:13px}#terms .tx{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--ink);font-size:28px;cursor:pointer}
+.grid.duel .cover{aspect-ratio:16/10;flex:none}
+.grid.duel{grid-template-columns:1fr auto 1fr;grid-template-rows:none;max-width:1000px;margin:0 auto;align-items:center}
+.vs{font:900 34px Figtree;color:var(--gold);padding:0 6px}
+@media(max-width:700px){.grid.duel{grid-template-columns:1fr}.vs{text-align:center}}
+.round h2 small{font-size:.55em;color:var(--mute);font-weight:600}
+#startbox{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.champ{display:flex;gap:18px;align-items:center;justify-content:center;text-align:left;margin:10px 0 20px}.champ img{width:140px;height:140px;object-fit:cover;border-radius:18px;border:3px solid var(--gold)}
+.hint{color:var(--mute)}.lbl{color:var(--mute);margin:0}
 </style>
 </head>
 <body>
@@ -155,23 +163,35 @@ const CLIP=60,clip=s=>{const f=fix[s.id],st=f?f[0]:s.s,end=s.d?Math.max(st+15,Ma
 const byId=id=>SONGS.find(s=>s.id===id);
 let st={phase:'start',round:0,cards:[],saved:[],used:[],tuning:false};
 let ytReady=false,ytFailed=false,playing=null,timer=null,bad=new Set(),busy=false;
-const P={},armed={};let anyOk=false;const pend=new Set();
+let YP=null,ypReady=false,cur=null;const pos={};let anyOk=false;const pend=new Set();
 try{JSON.parse(localStorage.getItem('sos-bad')||'[]').forEach(x=>bad.add(x))}catch(e){}
 const art=s=>s.a.split(/ ft\.| &|,| \(| x /)[0].trim();
 
-function pick(){
-  const SRC=st.genre&&st.genre!=='All'?SONGS.filter(s=>s.gn===st.genre):SONGS;
-  let pool=SRC.filter(s=>!st.used.includes(s.id)&&!bad.has(s.id));
-  if(pool.length<PER){const last=new Set(st.cards);st.used=[];pool=SRC.filter(s=>!last.has(s.id)&&!bad.has(s.id));if(pool.length<PER)pool=SRC.filter(s=>!bad.has(s.id))}
-  pool.sort(()=>Math.random()-.5);
+const DAY=new Date(Date.now()+6.5*3600e3).toISOString().slice(0,10);
+const hashS=t=>{let h=1779033703;for(const c of t)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return h>>>0};
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function fill(pool){
   const out=[],titles=new Set(),perA={},perG={},G=[...new Set(SONGS.map(s=>s.gn))].length;
   for(const cap of [Math.ceil(PER/G),Math.ceil(PER/G)+1,PER,PER*9])for(const s of pool){
     if(out.length===PER)break;if(out.includes(s.id)||titles.has(s.t))continue;
     if((perG[s.gn]||0)>=cap||(perA[art(s)]||0)>=(cap>PER?99:cap===PER?2:1))continue;
     out.push(s.id);titles.add(s.t);perG[s.gn]=(perG[s.gn]||0)+1;perA[art(s)]=(perA[art(s)]||0)+1}
-  st.used.push(...out);return out;
-}
-function start(){st={phase:'play',round:1,cards:[],saved:[],used:[],tuning:st.tuning,genre:st.genre};st.cards=pick();snap();render()}
+  return out}
+const drCache={};
+function dayRounds(g){g=g||'All';if(drCache[g])return drCache[g];
+  const R=rng(hashS(DAY+'|'+g)),pool=(g!=='All'?SONGS.filter(s=>s.gn===g):SONGS).slice().sort((a,b)=>a.id<b.id?-1:1);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const out=[];let left=pool;while(left.length>=PER){const r=fill(left);if(r.length<PER)break;out.push(r);left=left.filter(s=>!r.includes(s.id))}
+  return drCache[g]=out}
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mine=ls('sos-mine',[]).filter(id=>byId(id));
+function prog(g){const p=ls('sos-prog',{});const x=p[DAY+'|'+(g||'All')];return x&&x.round>1?x:null}
+function setProg(){const p=ls('sos-prog',{});for(const k in p)if(!k.startsWith(DAY))delete p[k];p[DAY+'|'+(st.genre||'All')]={round:st.round+1,saved:st.saved};lsSet('sos-prog',p)}
+function start(resume){const g=st.genre||'All',DR=dayRounds(g),p=resume&&prog(g);
+  st={phase:'play',round:p?p.round:1,cards:[],saved:p?p.saved.slice():[],tuning:st.tuning,genre:st.genre};
+  if(!p){const q=ls('sos-prog',{});delete q[DAY+'|'+g];lsSet('sos-prog',q)}
+  if(st.round>DR.length){st.phase='end';st.done=true;snap();render();return}
+  st.cards=DR[st.round-1].slice();snap();render()}
 function finish(){busy=false;stop();st.phase='end';snap();render()}
 const thumb=id=>`https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg`;
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
@@ -188,21 +208,35 @@ function render(){
     <div class="eq" aria-hidden="true">${Array.from({length:15},(_,k)=>`<span style="animation-delay:-${(k*0.37)%1}s"></span>`).join('')}</div>
     <p class="lead">Eight songs a round. Hear the choruses, save the one you can't live without, and see what everyone else saved.</p>
     <div class="chips" role="group" aria-label="Genre">${G.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${(st.genre||'All')===g}">${g==='All'?'All genres':esc(g)}</button>`).join('')}</div>
-    <button class="go" id="go">${PLAY}Start playing</button>
-    <ol class="steps"><li><b>1</b>Listen to 8 choruses</li><li><b>2</b>Save just one</li><li><b>3</b>See what others saved</li></ol>
-    <p class="count2">${SONGS.length} songs · ${G.length-1} genres · endless rounds</p><p class="dev">Developed by <b>${esc(DEV)}</b> · <a href="#terms" id="tl">Terms &amp; privacy</a></p></div></section>`;
-    app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;app.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+    <div id="startbox">${startBox()}</div>
+    <ol class="steps"><li><b>1</b>Listen to 8 choruses</li><li><b>2</b>Save just one</li><li><b>3</b>See what others saved</li><li><b>4</b>Battle your saves 1 vs 1</li></ol>
+    <p class="count2">${SONGS.length} songs · new rounds every day · same songs for everyone</p><p class="dev">Developed by <b>${esc(DEV)}</b> · <a href="#terms" id="tl">Terms &amp; privacy</a></p></div></section>`;
+    app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;app.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#startbox').innerHTML=startBox();bindStart()});bindStart();
     $('#tl').onclick=e=>{e.preventDefault();terms()};
-    $('#go').onclick=start;return;
+    return;
   }
-  if(st.phase==='end'){
-    app.innerHTML=`<div class="center"><h1>Your songs</h1><p>${st.saved.length} saved over ${st.saved.length} round${st.saved.length===1?'':'s'}.</p>
-    <ol class="list">${st.saved.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.t)} · ${esc(s.a)}</div><a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Full song on YouTube</a></div></li>`}).join('')}</ol>
-    <p><button class="big" id="go">Play again</button> <button class="pill" id="home">Home</button></p></div>`;
-    $('#go').onclick=start;$('#home').onclick=()=>{st.phase='start';snap();render()};return;
+  if(st.phase==='end'||st.phase==='mine'){
+    const today=st.phase==='end',L=today?st.saved:mine;
+    app.innerHTML=`<div class="center"><h1>${today?(st.done?'Today’s rounds done':'Your songs'):'My saved songs'}</h1><p>${today?`${L.length} saved today.${st.done?' New rounds tomorrow.':''}`:`${L.length} songs saved on this device.`} You have ${mine.length} saved in all.</p>
+    <p>${mine.length>1?`<button class="big" id="bt">⚔ 1 vs 1 battle (${mine.length} songs)</button> `:'<span class="hint">Save 2 or more songs to unlock 1 vs 1 battles.</span> '}<button class="pill" id="home">Home</button></p>
+    <ol class="list">${L.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.t)} · ${esc(s.a)}</div><a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Full song on YouTube</a></div></li>`}).join('')}</ol></div>`;
+    $('#bt')&&($('#bt').onclick=battle);$('#home').onclick=home;return;
+  }
+  if(st.phase==='champ'){const b=st.b,rank=[b.queue[0],...b.out.slice().reverse()],c=byId(rank[0]);
+    app.innerHTML=`<div class="center"><p class="lbl">Your number one</p><div class="champ"><img alt="" src="${thumb(rank[0])}"><div><h1><span>${esc(c.my||c.t)}</span></h1><p>${esc(c.t)} · ${esc(c.a)}</p></div></div>
+    <p><button class="big" id="bt">Battle again</button> <button class="pill" id="home">Home</button></p>
+    <h2>Your ranking</h2><ol class="list">${rank.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.a)}</div></div></li>`}).join('')}</ol></div>`;
+    $('#bt').onclick=battle;$('#home').onclick=home;return;
+  }
+  if(st.phase==='battle'){const b=st.b;
+    app.className='game';app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>1 vs 1 · သင့်သီချင်းများ</span></div>
+    <div class="round"><h2>Match ${b.done+1} of ${b.total}</h2><p>${b.queue.length+b.next.length===2?'The final':'Keep one, the other is out'}</p></div>
+    <div class="acts"><button class="pill gold" id="fin">Stop battle</button></div></div>
+    <div class="grid duel">${st.cards.map(id=>cardHTML(id).replace('class="save" data-save=','class="save" data-win=').replace('>SAVE<','>KEEP<')).join('<div class="vs" aria-hidden="true">VS</div>')}</div>`;
+    $('#fin').onclick=home;bind(app);app.querySelectorAll('[data-win]').forEach(x=>x.onclick=()=>win(x.dataset.win));prep(st.cards);return;
   }
   app.className='game'+(st.tuning?' tuneon':'');app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>မြန်မာသီချင်း တစ်ပုဒ်ပဲ ကယ်ပါ</span></div>
-    <div class="round"><h2>Round ${st.round}</h2><p>Hear them all, then save one</p></div>
+    <div class="round"><h2>Round ${st.round} <small>of ${dayRounds(st.genre).length}</small></h2><p>Today’s rounds · same 8 songs for everyone</p></div>
     <div class="acts"><span class="pill">Saved <span class="count">${st.saved.length}</span></span>
     <button class="pill gold" id="fin">Finish</button></div></div>
   <div class="grid ${st.tuning?'tuning':''}">${st.cards.map(cardHTML).join('')}</div>
@@ -213,6 +247,20 @@ function render(){
   const c=$('#cp');if(c)c.onclick=()=>{navigator.clipboard?.writeText(JSON.stringify(fix)).then(()=>c.textContent='Copied',()=>{$('#fx').select();c.textContent='Select the text and copy it'})};
   prep(st.cards);
 }
+function startBox(){const p=prog(st.genre),n=dayRounds(st.genre).length;
+  return `${p&&p.round<=n?`<button class="go" id="go">${PLAY}Continue · round ${p.round} of ${n}</button><button class="pill" id="over">Start over</button>`:p?`<button class="go" id="over">${PLAY}Play today’s rounds again</button>`:`<button class="go" id="go">${PLAY}Start today’s rounds</button>`}
+  ${mine.length?`<button class="pill" id="mine">My saved songs (${mine.length})</button>`:''}`}
+function bindStart(){$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>start(false));$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
+function home(){busy=false;stop();st.phase='start';snap();render()}
+function battle(){const q=mine.slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],b:{queue:q,next:[],out:[],done:0,total:q.length-1}};duel()}
+function duel(){const b=st.b;st.cards=[b.queue[0],b.queue[1]];snap();render();scrollTo({top:0})}
+function win(id){const b=st.b,[x,y]=st.cards,lose=id===x?y:x;b.queue.splice(0,2);b.next.push(id);b.out.push(lose);b.done++;
+  const h=ls('sos-h2h',[]);h.push([id,lose,DAY]);lsSet('sos-h2h',h.slice(-500));
+  if(b.queue.length===1)b.next.push(b.queue.shift());
+  if(!b.queue.length){b.queue=b.next;b.next=[]}
+  if(b.queue.length===1){st.phase='champ';snap();render();return}
+  duel()}
 function bind(r){
   r.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
   r.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save));
@@ -228,7 +276,7 @@ function cardHTML(id){
   <button class="save" data-save="${esc(id)}">SAVE</button></article>`;
 }
 function tunePanel(){return `<p>Use −5s and +5s on a card until the clip starts on the chorus. Then copy the fixes and paste them in the chat.</p><p><button class="pill" id="cp">Copy fixes (${Object.keys(fix).length})</button></p><textarea id="fx" readonly>${esc(JSON.stringify(fix))}</textarea>`}
-function nudge(id,d){const c=clip(byId(id)),ns=Math.max(0,c.s+d);fix[id]=[ns,ns+(c.e-c.s)];try{localStorage.setItem('sos-fix',JSON.stringify(fix))}catch(e){}render();try{P[id].seekTo(ns,true)}catch(e){}play(id)}
+function nudge(id,d){const c=clip(byId(id)),ns=Math.max(0,c.s+d);fix[id]=[ns,ns+(c.e-c.s)];try{localStorage.setItem('sos-fix',JSON.stringify(fix))}catch(e){}pos[id]=ns;render();play(id)}
 const views=s=>{const m=/([\d.]+)\s*([KM]?)/.exec(s.v||'');return m?+m[1]*(m[2]==='M'?1e6:m[2]==='K'?1e3:1):3e6};
 function demoPct(ids,mine){
   const w=ids.map(id=>Math.pow(1.6,byId(id).f||5)*(0.88+Math.random()*0.24));
@@ -236,51 +284,43 @@ function demoPct(ids,mine){
   const d=100-p.reduce((a,b)=>a+b,0);p[p.indexOf(Math.max(...p))]+=d;return Object.fromEntries(ids.map((id,k)=>[id,p[k]]));
 }
 function save(id){
-  if(busy)return;busy=true;st.saved.push(id);snap();const c=app.querySelector('.count');if(c)c.textContent=st.saved.length;
+  if(busy)return;busy=true;st.saved.push(id);mine=[id,...mine.filter(x=>x!==id)];lsSet('sos-mine',mine);setProg();snap();const c=app.querySelector('.count');if(c)c.textContent=st.saved.length;
   const pct=demoPct(st.cards,id),top=st.cards.reduce((a,b)=>pct[b]>pct[a]?b:a);
-  resTop=top;if(playing!==top)play(top);else{try{const p=P[top];p.unMute();p.setVolume(100);p.playVideo()}catch(e){}}
+  resTop=top;if(playing!==top)play(top);else{try{YP.unMute();YP.setVolume(100);YP.playVideo()}catch(e){}}
   app.querySelector('.grid').classList.add('results');
   app.querySelectorAll('.card').forEach(el=>{const cid=el.id.slice(2);el.classList.add(cid===id?'saved':'other');if(cid===top)el.classList.add('topc');
     const b=el.querySelector('.save');b.outerHTML=`<div class="res"><div class="bar"><b style="--w:${pct[cid]}%"></b></div><span class="pc" data-to="${pct[cid]}">0%</span>${cid===id?'<span class="you">Your save</span>':''}${cid===top?'<span class="crown">Most saved</span>':''}</div>`});
   requestAnimationFrame(()=>app.querySelectorAll('.bar b').forEach(b=>b.style.width=b.style.getPropertyValue('--w')));
   const t0=performance.now();(function tick(){const k=Math.min(1,(performance.now()-t0)/1200);app.querySelectorAll('.pc').forEach(e=>e.textContent=Math.round(e.dataset.to*k)+'%');if(k<1)requestAnimationFrame(tick)})();
   const r=app.querySelector('.round p');if(r)r.innerHTML='Demo numbers for now, not real players yet';
-  const ts=byId(top),go=()=>{if(!busy)return;busy=false;resTop=null;closeOv();stop();st.round++;st.cards=pick();snap();render();scrollTo({top:0})};
+  const ts=byId(top),last=st.round>=dayRounds(st.genre).length,go=()=>{if(!busy)return;busy=false;resTop=null;closeOv();stop();if(last){st.done=true;finish();return}st.round++;st.cards=dayRounds(st.genre)[st.round-1].slice();snap();render();scrollTo({top:0})};
   const kd=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
-  const ov=document.createElement('div');ov.id='ov';ov.innerHTML=`<div class="box" role="dialog" aria-label="Round results"><p class="lbl">Most saved this round</p><div class="wtop"><img alt="" src="${thumb(top)}"><div><b>${esc(ts.my||ts.t)}</b><small>${esc(ts.a)} · ${pct[top]}% saved it</small></div></div><button class="nxb" id="nx">Next round →</button><div class="row"><button id="hide">See all results</button><button id="fin2">Finish</button></div></div>`;
+  const ov=document.createElement('div');ov.id='ov';ov.innerHTML=`<div class="box" role="dialog" aria-label="Round results"><p class="lbl">Most saved this round</p><div class="wtop"><img alt="" src="${thumb(top)}"><div><b>${esc(ts.my||ts.t)}</b><small>${esc(ts.a)} · ${pct[top]}% saved it</small></div></div><button class="nxb" id="nx">${last?"See my songs →":"Next round →"}</button><div class="row"><button id="hide">See all results</button><button id="fin2">Finish</button></div></div>`;
   document.body.appendChild(ov);$('#nx').onclick=go;$('#fin2').onclick=()=>{busy=false;finish()};
-  $('#hide').onclick=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350);const f=$('#fin');const n=document.createElement('button');n.className='pill next';n.id='nx';n.textContent='Next round →';f.before(n);n.onclick=go};
+  $('#hide').onclick=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350);const f=$('#fin');const n=document.createElement('button');n.className='pill next';n.id='nx';n.textContent=last?'See my songs →':'Next round →';f.before(n);n.onclick=go};
   ovKd=kd;document.addEventListener('keydown',kd);setTimeout(()=>{ov.classList.add('on');$('#nx')?.focus({preventScroll:true})},1300);
   setTimeout(place,350);setTimeout(place,1400);
 }
-function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f)f.style.display=k===id?'block':'none'}}
-const tmr={},mkNow={};
-function mk(id,delay){const s=byId(id),d=document.createElement('div');d.id='yp-'+id;$('#yt').appendChild(d);
-  const make=()=>{delete mkNow[id];if(!st.cards.includes(id)){d.remove();return}if(P[id])return;
-    P[id]=new YT.Player(d.id,{width:256,height:144,videoId:id,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,start:clip(s).s,origin:location.origin,widget_referrer:location.href},events:{
-      onReady:e=>{try{if(playing===id){e.target.unMute();e.target.seekTo(clip(s).s,true);e.target.playVideo();vis(id)}else{e.target.mute();e.target.seekTo(clip(s).s,true);e.target.playVideo()}}catch(x){}},
-      onStateChange:e=>{if(playing===id){const b=$('#ytb');if(b)b.classList.toggle('load',e.data===3||e.data===-1)}if(e.data===1&&!armed[id]){armed[id]=1;if(playing!==id){e.target.pauseVideo();e.target.seekTo(clip(s).s,true)}e.target.unMute();if(!anyOk){anyOk=true;[...pend].forEach(x=>{pend.delete(x);broken(x)})}}},
-      onError:()=>{if(playing===id)stop();if(anyOk)broken(id);else{pend.add(id);mark(id)}}
-    }})};mkNow[id]=make;tmr[id]=setTimeout(make,delay)}
+function ensureYP(first){if(YP||!ytReady||ytFailed||!first)return;const d=document.createElement('div');d.id='yp';$('#yt').appendChild(d);
+  YP=new YT.Player('yp',{width:256,height:144,videoId:first,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,start:clip(byId(first)).s,origin:location.origin,widget_referrer:location.href},events:{
+    onReady:e=>{ypReady=true;cur=first;try{e.target.mute()}catch(x){}if(playing){const id=playing;playing=null;play(id)}},
+    onStateChange:e=>{const b=$('#ytb');if(playing&&b)b.classList.toggle('load',e.data!==1&&e.data!==2);
+      if(e.data===1){if(!playing){try{e.target.pauseVideo()}catch(x){}return}try{e.target.unMute();e.target.setVolume(100)}catch(x){}
+        if(!anyOk){anyOk=true;[...pend].forEach(x=>{pend.delete(x);broken(x)})}}},
+    onError:()=>{const id=cur;cur=null;if(playing===id)stop();if(!id)return;if(anyOk)broken(id);else{pend.add(id);mark(id)}}
+  }})}
 function mark(id){const el=$('#c-'+CSS.escape(id));if(el){el.classList.add('bad');const a=el.querySelector('.a');if(!a.dataset.bad){a.dataset.bad=1;a.textContent+=' · can’t play here'}}}
 function broken(id){
   bad.add(id);try{localStorage.setItem('sos-bad',JSON.stringify([...bad]))}catch(e){}
   const i=st.cards.indexOf(id);if(st.phase!=='play'||busy||i<0){mark(id);return}
   const old=byId(id),SRC=st.genre&&st.genre!=='All'?SONGS.filter(s=>s.gn===st.genre):SONGS;
   const ok=s=>!st.cards.includes(s.id)&&!bad.has(s.id)&&!st.cards.some(c=>byId(c).t===s.t);
-  let c=SRC.filter(s=>ok(s)&&!st.used.includes(s.id));if(!c.length)c=SRC.filter(ok);if(!c.length){mark(id);return}
+  let c=SRC.filter(ok);if(!c.length){mark(id);return}
   const same=c.filter(s=>s.gn===old.gn),n=(same.length?same:c)[Math.floor(Math.random()*(same.length?same:c).length)].id;
-  st.cards[i]=n;st.used.push(n);snap();
-  try{P[id]?.destroy()}catch(e){}delete P[id];delete armed[id];document.getElementById('yp-'+id)?.remove();
+  st.cards[i]=n;snap();
   const el=$('#c-'+CSS.escape(id));if(el){const t=document.createElement('div');t.innerHTML=cardHTML(n);const ne=t.firstElementChild;el.replaceWith(ne);bind(ne)}
-  if(ytReady&&!ytFailed)mk(n,0);
 }
-function prep(ids){
-  if(!ytReady||ytFailed)return;
-  for(const k in P)if(!ids.includes(k)){try{P[k].destroy()}catch(e){}delete P[k];delete armed[k];document.getElementById('yp-'+k)?.remove()}
-  let n=0;ids.forEach(id=>{if(!P[id]&&!document.getElementById('yp-'+id))mk(id,(n++)*80)});
-  vis(playing);
-}
+function prep(ids){ensureYP(ids[0])}
 function place(){const y=$('#yt'),cv=playing&&$('#c-'+CSS.escape(playing))?.querySelector('.cover');if(!y||!cv)return;const r=cv.getBoundingClientRect();
   let bt=$('#ytb');if(!bt){bt=document.createElement('button');bt.id='ytb';bt.setAttribute('aria-label','Pause');bt.innerHTML=STOP;bt.onclick=()=>stop();document.body.appendChild(bt)}
   bt.classList.add('on');bt.style.left=(r.right-66)+'px';bt.style.top=(Math.min(r.bottom,r.top+Math.min(r.height,r.width*9/16))-66)+'px';
@@ -288,18 +328,20 @@ function place(){const y=$('#yt'),cv=playing&&$('#c-'+CSS.escape(playing))?.quer
 addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
 function play(id){
   if(playing===id){stop();return}
-  stop();if(!P[id]&&mkNow[id]){clearTimeout(tmr[id]);mkNow[id]()}const s=byId(id),c=clip(s),p=P[id];playing=id;
+  stop();ensureYP(id);const c=clip(byId(id));playing=id;
   $('#c-'+CSS.escape(id))?.classList.add('playing');
   const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b){b.innerHTML=STOP;b.setAttribute('aria-label','Pause')}
-  place();$('#ytb')?.classList.add('load');$('#yt').classList.add('on');vis(id);
-  if(p&&p.playVideo){try{p.unMute();p.setVolume(100);const t=p.getCurrentTime();if(t<c.s-1.5||t>=c.e-.5)p.seekTo(c.s,true);p.playVideo()}catch(e){}}
-  timer=setInterval(()=>{const q=P[id];if(!q||!q.getCurrentTime)return;let t=0;try{t=q.getCurrentTime()}catch(e){}const r=Math.min(1,Math.max(0,(t-c.s)/(c.e-c.s)));const bar=$('#p-'+CSS.escape(id));if(bar)bar.style.width=(r*100)+'%';place();if(t>=c.e-.2&&!(busy&&resTop===id))stop()},250);
+  place();$('#ytb')?.classList.add('load');$('#yt').classList.add('on');
+  if(ypReady){try{let at=pos[id];if(at==null||at<c.s-1.5||at>=c.e-.5)at=c.s;
+    if(cur!==id){cur=id;YP.mute();YP.loadVideoById({videoId:id,startSeconds:at,suggestedQuality:'small'});try{YP.setPlaybackQuality?.('small')}catch(e){}}
+    else{const t=YP.getCurrentTime();if(Math.abs(t-at)>2)YP.seekTo(at,true);YP.unMute();YP.setVolume(100);YP.playVideo()}}catch(e){}}
+  timer=setInterval(()=>{if(!YP||cur!==id||!YP.getCurrentTime)return;let t=0;try{t=YP.getCurrentTime()}catch(e){}if(t>=c.s-2)pos[id]=t;const r=Math.min(1,Math.max(0,(t-c.s)/(c.e-c.s)));const bar=$('#p-'+CSS.escape(id));if(bar)bar.style.width=(r*100)+'%';place();if(t>=c.e-.2&&!(busy&&resTop===id))stop()},250);
 }
 function stop(){
   if(timer)clearInterval(timer);timer=null;
   const id=playing;playing=null;
   if(id){$('#c-'+CSS.escape(id))?.classList.remove('playing');const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b){b.innerHTML=PLAY;b.setAttribute('aria-label','Play chorus')}
-    const p=P[id];try{p.pauseVideo()}catch(e){}}
+    try{if(cur===id)pos[id]=YP.getCurrentTime();YP.pauseVideo()}catch(e){}}
   $('#yt')?.classList.remove('on');$('#ytb')?.classList.remove('on','load');
 }
 function terms(){
@@ -319,10 +361,10 @@ function terms(){
 }
 let termsKd=null;function closeTerms(){document.getElementById('terms')?.remove();if(termsKd)document.removeEventListener('keydown',termsKd);termsKd=null}
 function snap(){window.claude?.hot?.snapshot?.(()=>st)}
-window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(st.phase==='play')prep(st.cards)};
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(st.cards&&st.cards.length)prep(st.cards)};
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';tag.onerror=()=>{ytFailed=true;render()};document.body.appendChild(tag);
 setTimeout(()=>{if(!ytReady&&!ytFailed){ytFailed=true;render()}},8000);
-window.__g=()=>({st,playing,P});render();if(location.hash==='#terms')terms();
+window.__g=()=>({st,playing,YP,get cur(){return cur}});render();if(location.hash==='#terms')terms();
 }
 </script>
 </body>
