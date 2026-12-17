@@ -136,7 +136,7 @@ textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px
 .count2{margin-top:18px;color:var(--mute);font-size:13px;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){.lane,.eq span{animation:none}.eq span{height:20px}}
 #terms{position:fixed;inset:0;z-index:20;background:#05081cd9;display:grid;place-items:center;padding:16px}
-#terms .tbox{position:relative;background:#141a45;border:2px solid var(--gold);border-radius:20px;padding:22px 26px;max-width:640px;max-height:88vh;overflow:auto;color:var(--ink);font:15px/1.55 Figtree,sans-serif}
+#terms .tbox{position:relative;background:#141a45;border:2px solid var(--gold);border-radius:20px;padding:22px 26px;max-width:640px;max-height:88vh;overflow:auto;color:var(--ink);font:16px/1.9 Padauk,Figtree,sans-serif}
 #terms h2{margin:0 0 4px;color:var(--gold)}#terms h3{margin:16px 0 4px;font-size:16px}#terms p{margin:0}#terms a,.dev a{color:var(--gold)}
 #terms .draft{color:var(--mute);font-size:13px}#terms .tx{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--ink);font-size:28px;cursor:pointer}
 .grid.duel .cover{aspect-ratio:16/10;flex:none}
@@ -212,7 +212,7 @@ function r0(){
     <div class="chips" role="group" aria-label="Genre">${G.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${(st.genre||'All')===g}">${g==='All'?'All genres':esc(g)}</button>`).join('')}</div>
     <div id="startbox">${startBox()}</div>
     <ol class="steps"><li><b>1</b>Listen to 8 choruses</li><li><b>2</b>Save just one</li><li><b>3</b>See what others saved</li><li><b>4</b>Battle your saves 1 vs 1</li></ol>
-    <p class="count2">${SONGS.length} songs · new rounds every day · same songs for everyone</p><p class="dev">Developed by <b>${esc(DEV)}</b> · <a href="#terms" id="tl">Terms &amp; privacy</a></p></div></section>`;
+    <p class="count2">${SONGS.length} songs · new rounds every day · same songs for everyone</p><p class="dev">Developed by <b>${esc(DEV)}</b> · <a href="#terms" id="tl">စည်းမျဉ်းနှင့် ကိုယ်ရေးအချက်အလက်</a></p></div></section>`;
     app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;app.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#startbox').innerHTML=startBox();bindStart()});bindStart();
     $('#tl').onclick=e=>{e.preventDefault();terms()};
     return;
@@ -352,16 +352,16 @@ function stop(){
 }
 function terms(){
   closeTerms();const d=document.createElement('div');d.id='terms';
-  d.innerHTML=`<div class="tbox" role="dialog" aria-modal="true" aria-label="Terms and privacy"><button class="tx" aria-label="Close">×</button>
-  <h2>Terms &amp; privacy</h2><p class="draft">Draft, last updated 17 December 2026. This is a plain-language summary, not legal advice.</p>
-  <h3>1. What this is</h3><p>${esc(GAME_NAME)} is a free, fan-made, non-commercial game made by ${esc(DEV)}. Each round you hear short parts of eight Burmese songs and save one. It is not made by, linked to, or endorsed by YouTube, Google, or any artist or record label.</p>
-  <h3>2. The music</h3><p>Every song plays through YouTube's embedded player. We do not download, copy, or host any audio or video. The songs, videos, cover images, and names belong to their artists and rights holders. If you own a song and want it removed, open an issue on the <a href="${REPO}/issues" target="_blank" rel="noopener">project's GitHub page</a> and we will take it out.</p>
-  <h3>3. YouTube</h3><p>By playing songs here you also agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. YouTube may use cookies and collect data as described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. Some videos may not play in your country or on this site; the game swaps those out.</p>
-  <h3>4. Results and percentages</h3><p>The "% saved" numbers are demo numbers for now, not real player votes. When live counting starts, the numbers will show how many players saved each song.</p>
-  <h3>5. Your privacy</h3><p>You never sign in and we never ask for your name, email, or phone number. Your browser keeps a small list of songs that would not play and any clip timing fixes, only on your device. When live counting starts, each save will be counted anonymously (just which song was saved, with no personal details) using Google Firebase.</p>
-  <h3>6. Fair play</h3><p>Please don't try to break the game, flood the vote counts, or use bots.</p>
-  <h3>7. No warranty</h3><p>The game is provided as it is, for fun. It may change, pause, or stop at any time, and songs may be added or removed.</p>
-  <h3>8. Changes and contact</h3><p>These terms may be updated; the date above will change when they do. Questions? Use the <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub page</a>.</p></div>`;
+  d.innerHTML=`<div class="tbox" role="dialog" aria-modal="true" aria-label="စည်းမျဉ်းနှင့် ကိုယ်ရေးအချက်အလက်"><button class="tx" aria-label="ပိတ်ရန်">×</button>
+  <h2>စည်းမျဉ်းနှင့် ကိုယ်ရေးအချက်အလက်</h2><p class="draft">မူကြမ်း၊ နောက်ဆုံးပြင်ဆင်သည့်ရက် – ၂၀၂၆ ခုနှစ် ဒီဇင်ဘာ ၁၇ ရက်။ ဤစာသည် နားလည်လွယ်အောင် အကျဉ်းချုပ်ထားခြင်းသာဖြစ်ပြီး ဥပဒေဆိုင်ရာ အကြံပြုချက် မဟုတ်ပါ။</p>
+  <h3>၁။ ဤဂိမ်းအကြောင်း</h3><p>${esc(GAME_NAME)} သည် ${esc(DEV)} ပြုလုပ်ထားသော အခမဲ့၊ ပရိသတ်လက်ရာ၊ စီးပွားဖြစ်မဟုတ်သော ဂိမ်းတစ်ခုဖြစ်သည်။ အလှည့်တိုင်းတွင် မြန်မာသီချင်း ၈ ပုဒ်၏ အပိုင်းတိုများကို နားထောင်ပြီး တစ်ပုဒ်ကို ရွေးကယ်ရပါမည်။ ဤဂိမ်းကို YouTube၊ Google သို့မဟုတ် မည်သည့်အနုပညာရှင်၊ ဂီတကုမ္ပဏီကမျှ ပြုလုပ်ခြင်း၊ ဆက်စပ်ခြင်း သို့မဟုတ် ထောက်ခံခြင်း မရှိပါ။</p>
+  <h3>၂။ သီချင်းများ</h3><p>သီချင်းအားလုံးကို YouTube ၏ ဗီဒီယိုဖွင့်စက်မှတစ်ဆင့်သာ ဖွင့်ပါသည်။ အသံ သို့မဟုတ် ဗီဒီယိုကို ဒေါင်းလုဒ်ဆွဲခြင်း၊ ကူးယူခြင်း၊ ကိုယ်တိုင်သိမ်းဆည်းတင်ထားခြင်း မပြုလုပ်ပါ။ သီချင်း၊ ဗီဒီယို၊ မျက်နှာဖုံးပုံနှင့် အမည်များသည် ၎င်းတို့၏ အနုပညာရှင်များနှင့် မူပိုင်ခွင့်ရှင်များ၏ ပိုင်ဆိုင်မှုဖြစ်သည်။ သင်သည် သီချင်းမူပိုင်ရှင်ဖြစ်ပြီး ဖယ်ရှားစေလိုပါက <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub စာမျက်နှာ</a> တွင် အကြောင်းကြားပါ၊ ဖယ်ရှားပေးပါမည်။</p>
+  <h3>၃။ YouTube</h3><p>ဤဂိမ်းတွင် သီချင်းဖွင့်ခြင်းဖြင့် <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube ဝန်ဆောင်မှုစည်းမျဉ်းများ</a> ကိုလည်း သဘောတူရာရောက်ပါသည်။ YouTube သည် <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google ကိုယ်ရေးအချက်အလက်မူဝါဒ</a> တွင် ဖော်ပြထားသည့်အတိုင်း ကွတ်ကီးများ အသုံးပြုခြင်းနှင့် အချက်အလက်စုဆောင်းခြင်း ပြုလုပ်နိုင်ပါသည်။ အချို့ဗီဒီယိုများ သင့်နိုင်ငံတွင် သို့မဟုတ် ဤဂိမ်းတွင် မဖွင့်နိုင်ပါက ဂိမ်းက အခြားသီချင်းဖြင့် အလိုအလျောက် လဲပေးပါမည်။</p>
+  <h3>၄။ ရလဒ်နှင့် ရာခိုင်နှုန်းများ</h3><p>ယခုပြသနေသော "ကယ်ခဲ့သူ %" ကိန်းဂဏန်းများသည် နမူနာကိန်းဂဏန်းများသာဖြစ်ပြီး ကစားသူများ၏ အစစ်အမှန်ရွေးချယ်မှု မဟုတ်သေးပါ။ အစစ်အမှန်ရေတွက်မှု စတင်သည့်အခါ သီချင်းတစ်ပုဒ်ချင်းစီကို ကစားသူ ရာခိုင်နှုန်းမည်မျှ ကယ်ခဲ့သည်ကို ပြသပါမည်။</p>
+  <h3>၅။ သင့်ကိုယ်ရေးအချက်အလက်</h3><p>အကောင့်ဝင်ရန် မလိုအပ်ပါ။ သင့်အမည်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်ကို ဘယ်တော့မှ မတောင်းပါ။ သင်ကယ်ခဲ့သော သီချင်းများ၊ ယနေ့ကစားပြီးသည့် အလှည့်၊ တစ်ပုဒ်နှင့်တစ်ပုဒ် ပြိုင်ပွဲရလဒ်များ၊ မဖွင့်နိုင်သော သီချင်းစာရင်းနှင့် အချိန်ပြင်ဆင်ချက်များကို သင့်စက်ပေါ်တွင်သာ သိမ်းထားပါသည်။ အစစ်အမှန်ရေတွက်မှု စတင်သည့်အခါ ကယ်ခြင်းတစ်ခုစီကို မည်သူမည်ဝါဖြစ်ကြောင်း မပါဘဲ (မည်သည့်သီချင်းကို ကယ်ခဲ့သည်ကိုသာ) Google Firebase ဖြင့် ရေတွက်ပါမည်။</p>
+  <h3>၆။ တရားမျှတစွာ ကစားခြင်း</h3><p>ဂိမ်းကို ဖျက်ဆီးရန်၊ ရွေးချယ်မှုအရေအတွက်ကို မမှန်မကန် တိုးမြှင့်ရန် သို့မဟုတ် အလိုအလျောက်ပရိုဂရမ်များ အသုံးပြုရန် မကြိုးစားပါနှင့်။</p>
+  <h3>၇။ အာမခံချက်မရှိခြင်း</h3><p>ဤဂိမ်းကို ပျော်ရွှင်စရာအတွက် ယခုအတိုင်း ပေးထားခြင်းဖြစ်သည်။ မည်သည့်အချိန်တွင်မဆို ပြောင်းလဲခြင်း၊ ခေတ္တရပ်ခြင်း သို့မဟုတ် ရပ်ဆိုင်းခြင်း ဖြစ်နိုင်ပြီး သီချင်းများကို ထပ်ထည့်ခြင်း သို့မဟုတ် ဖယ်ရှားခြင်း ပြုလုပ်နိုင်ပါသည်။</p>
+  <h3>၈။ ပြင်ဆင်ချက်များနှင့် ဆက်သွယ်ရန်</h3><p>ဤစည်းမျဉ်းများကို ပြင်ဆင်နိုင်ပြီး ပြင်ဆင်သည့်အခါ အထက်ပါရက်စွဲကို ပြောင်းပါမည်။ မေးမြန်းလိုသည်များရှိပါက <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub စာမျက်နှာ</a> မှတစ်ဆင့် ဆက်သွယ်ပါ။</p></div>`;
   document.body.appendChild(d);d.onclick=e=>{if(e.target===d)closeTerms()};d.querySelector('.tx').onclick=closeTerms;
   termsKd=e=>{if(e.key==='Escape')closeTerms()};document.addEventListener('keydown',termsKd);d.querySelector('.tx').focus();
 }
