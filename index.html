@@ -168,7 +168,7 @@ function demoPct(ids,mine){
   const d=100-p.reduce((a,b)=>a+b,0);p[p.indexOf(Math.max(...p))]+=d;return Object.fromEntries(ids.map((id,k)=>[id,p[k]]));
 }
 function save(id){
-  if(busy)return;busy=true;st.saved.push(id);snap();
+  if(busy)return;busy=true;st.saved.push(id);snap();const c=app.querySelector('.count');if(c)c.textContent=st.saved.length;
   const pct=demoPct(st.cards,id),top=st.cards.reduce((a,b)=>pct[b]>pct[a]?b:a);
   app.querySelector('.grid').classList.add('results');
   app.querySelectorAll('.card').forEach(el=>{const cid=el.id.slice(2);el.classList.add(cid===id?'saved':'other');if(cid===top)el.classList.add('topc');
