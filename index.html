@@ -243,7 +243,7 @@ function save(id){
   document.body.appendChild(ov);$('#nx').onclick=go;$('#fin2').onclick=()=>{busy=false;finish()};
   $('#hide').onclick=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350);const f=$('#fin');const n=document.createElement('button');n.className='pill next';n.id='nx';n.textContent='Next round →';f.before(n);n.onclick=go};
   ovKd=kd;document.addEventListener('keydown',kd);setTimeout(()=>{ov.classList.add('on');$('#nx')?.focus({preventScroll:true})},1300);
-  play(top);
+  if(playing!==top)play(top);
 }
 function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f)f.style.display=k===id?'block':'none'}}
 function mk(id,delay){const s=byId(id),d=document.createElement('div');d.id='yp-'+id;$('#yt').appendChild(d);
