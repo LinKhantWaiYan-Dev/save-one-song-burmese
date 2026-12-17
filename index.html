@@ -141,6 +141,7 @@ textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px
 #terms .draft{color:var(--mute);font-size:13px}#terms .tx{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--ink);font-size:28px;cursor:pointer}
 .grid.duel .cover{aspect-ratio:16/10;flex:none}
 .grid.duel{grid-template-columns:1fr auto 1fr;grid-template-rows:none;max-width:1000px;margin:0 auto;align-items:center}
+.grid.duel .badge{align-self:flex-start;background:var(--gold);color:#1a1530;font:800 12px Figtree;border-radius:999px;padding:2px 10px}.grid.duel .badge.ch{background:var(--red);color:#fff}.grid.duel .card.new{animation:pop .4s}@keyframes pop{from{transform:scale(.92);opacity:0}}.grid.duel .card.stay{border-color:var(--gold)}
 .vs{font:900 34px Figtree;color:var(--gold);padding:0 6px}
 @media(max-width:700px){.grid.duel{grid-template-columns:1fr}.vs{text-align:center}}
 .round h2 small{font-size:.55em;color:var(--mute);font-weight:600}
@@ -231,9 +232,9 @@ function r0(){
   }
   if(st.phase==='battle'){const b=st.b;
     app.className='game';app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>1 vs 1 · သင့်သီချင်းများ</span></div>
-    <div class="round"><h2>Match ${b.done+1} of ${b.total}</h2><p>${b.queue.length+b.next.length===2?'The final':'Keep one, the other is out'}</p></div>
+    <div class="round"><h2>Match ${b.done+1} of ${b.total}</h2><p>${!b.rest.length?'Last challenger':b.stay?'Winner stays. A new song challenges it':'Keep one, the other is out'}</p></div>
     <div class="acts"><button class="pill gold" id="fin">Stop battle</button></div></div>
-    <div class="grid duel">${st.cards.map(id=>cardHTML(id).replace('class="save" data-save=','class="save" data-win=').replace('>SAVE<','>KEEP<')).join('<div class="vs" aria-hidden="true">VS</div>')}</div>`;
+    <div class="grid duel">${st.cards.map(id=>cardHTML(id).replace('class="card ','class="card '+(id===b.stay?'stay ':'new ')).replace('class="save" data-save=','class="save" data-win=').replace('>SAVE<','>KEEP<').replace('<p class="my">',id===b.stay?'<span class="badge">Winner stays</span><p class="my">':b.stay?'<span class="badge ch">New challenger</span><p class="my">':'<p class="my">')).join('<div class="vs" aria-hidden="true">VS</div>')}</div>`;
     $('#fin').onclick=home;bind(app);app.querySelectorAll('[data-win]').forEach(x=>x.onclick=()=>win(x.dataset.win));prep(st.cards);return;
   }
   app.className='game'+(st.tuning?' tuneon':'');app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>မြန်မာသီချင်း တစ်ပုဒ်ပဲ ကယ်ပါ</span></div>
@@ -254,14 +255,11 @@ function startBox(){const p=prog(st.genre),n=dayRounds(st.genre).length;
 function bindStart(){$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>start(false));$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
 function home(){busy=false;stop();st.phase='start';snap();render()}
 function battle(){const q=mine.slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
-  st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],b:{queue:q,next:[],out:[],done:0,total:q.length-1}};duel()}
-function duel(){const b=st.b;st.cards=[b.queue[0],b.queue[1]];snap();render();scrollTo({top:0})}
-function win(id){const b=st.b,[x,y]=st.cards,lose=id===x?y:x;b.queue.splice(0,2);b.next.push(id);b.out.push(lose);b.done++;
+  st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],cards:[q[0],q[1]],b:{rest:q.slice(2),out:[],done:0,total:q.length-1,stay:null}};snap();render();scrollTo({top:0})}
+function win(id){const b=st.b,i=st.cards.indexOf(id),lose=st.cards[1-i];b.out.push(lose);b.done++;b.stay=id;
   const h=ls('sos-h2h',[]);h.push([id,lose,DAY]);lsSet('sos-h2h',h.slice(-500));
-  if(b.queue.length===1)b.next.push(b.queue.shift());
-  if(!b.queue.length){b.queue=b.next;b.next=[]}
-  if(b.queue.length===1){st.phase='champ';snap();render();return}
-  duel()}
+  if(!b.rest.length){b.queue=[id];st.phase='champ';snap();render();return}
+  st.cards[1-i]=b.rest.shift();snap();render()}
 function bind(r){
   r.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
   r.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save));
