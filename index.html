@@ -69,7 +69,7 @@ let player=null,ytReady=false,ytFailed=false,playing=null,timer=null,bad=new Set
 function pick(){
   const pool=SONGS.filter(s=>!st.used.includes(s.id)&&!bad.has(s.id));
   const out=[],artists=new Set();
-  for(const s of pool.sort(()=>Math.random()-.5)){const k=s.a.split(/[ ,&(]/)[0]+s.a.split(' ')[1];if(artists.has(k))continue;artists.add(k);out.push(s.id);if(out.length===PER)break}
+  for(const s of pool.sort(()=>Math.random()-.5)){const k=s.a.split(/[ ,&(]/)[0]+s.a.split(' ')[1];if(artists.has(k)||artists.has(s.my))continue;artists.add(k);artists.add(s.my);out.push(s.id);if(out.length===PER)break}
   if(out.length<PER)for(const s of pool)if(!out.includes(s.id)&&out.length<PER)out.push(s.id);
   st.used.push(...out);return out;
 }
