@@ -2,6 +2,7 @@
 <html lang="my">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Save One Song: Burmese Edition</title>
 <meta name="claude:search" content="A music game with well-known Burmese songs. Each round shows four songs; the player listens to a short chorus clip of each and saves just one. After ten rounds the saved songs form a personal playlist. Dark night-blue page with gold accents, song cards in Burmese and romanized titles.">
@@ -142,9 +143,9 @@ function stop(){
 }
 function snap(){window.claude?.hot?.snapshot?.(()=>st)}
 window.onYouTubeIframeAPIReady=()=>{
-  player=new YT.Player('ytp',{width:240,height:135,playerVars:{playsinline:1,controls:0},events:{
+  player=new YT.Player('ytp',{width:240,height:135,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,origin:location.origin,widget_referrer:location.href},events:{
     onReady:()=>{ytReady=true},
-    onError:e=>{if(playing){bad.add(playing);const id=playing;stop();const el=$('#c-'+CSS.escape(id));if(el)el.querySelector('.a').textContent+=' · this video will not play here, pick from the others'}}
+    onError:e=>{console.log('yt error',e.data);if(playing){bad.add(playing);const id=playing;stop();const el=$('#c-'+CSS.escape(id));if(el)el.querySelector('.a').textContent+=' · this video will not play here (code '+e.data+'), pick from the others'}}
   }});
 };
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';tag.onerror=()=>{ytFailed=true;render()};document.body.appendChild(tag);
