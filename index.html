@@ -6,7 +6,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Save One Song: Burmese Edition</title>
 <meta name="author" content="Lin Khant Wai Yan">
-<meta name="description" content="Eight Burmese hits per round. Play their choruses and save one. Keep going as long as you like.">
+<meta name="description" content="မြန်မာသီချင်း ၈ ပုဒ်ထဲက တစ်ပုဒ်ပဲ ကယ်ပါ။ Eight Burmese hits a round: hear the choruses, save one, then battle your saves 1 vs 1.">
+<meta name="theme-color" content="#0b1030">
+<meta property="og:title" content="တစ်ပုဒ်ပဲ ကယ်ပါ · Save One Song">
+<meta property="og:description" content="Eight Burmese hits a round. Save just one. New rounds every day.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff5a4f'/%3E%3Cpath d='M24 18l24 14-24 14z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -223,6 +228,14 @@ button:active{transform:scale(.95)}
 @keyframes fall{to{top:110vh;transform:rotate(720deg) translateX(40px)}}
 body{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.sw{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+.champ{flex-wrap:wrap;margin-top:50px}.champ .cimg{position:relative}.champ .crown{position:absolute;left:50%;top:-40px;width:76px;transform:translateX(-50%) rotate(-8deg);z-index:2;filter:drop-shadow(0 4px 10px #000a)}
+.champ .crown.land{animation:crown .8s .4s cubic-bezier(.3,1.6,.5,1) backwards}.champ .crown svg{display:block;width:100%}
+.champ img{width:180px;height:180px;box-shadow:0 0 50px #f2b70566}
+.cmy{font:700 clamp(28px,5vw,44px)/1.6 Padauk!important;color:var(--gold);margin:0}
+.center .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.list a{font-size:13px}
+@media(max-width:700px){.champ{flex-direction:column;text-align:center;margin-top:44px}.champ img{width:200px;height:200px}}
 </style>
 </head>
 <body>
@@ -271,6 +284,7 @@ function start(resume){const g=st.genre||'All',DR=dayRounds(g),p=resume&&prog(g)
 function finish(){busy=false;stop();st.phase='end';snap();render()}
 const thumb=id=>`https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg`;
 const CROWN='<svg viewBox="0 0 64 48"><path d="M4 14l14 12L32 4l14 22 14-12-6 30H10z" fill="#f2b705" stroke="#1a1530" stroke-width="3" stroke-linejoin="round"/><circle cx="4" cy="14" r="4" fill="#f2b705"/><circle cx="32" cy="5" r="4.5" fill="#f2b705"/><circle cx="60" cy="14" r="4" fill="#f2b705"/><path d="M12 38h40" stroke="#1a1530" stroke-width="3"/></svg>';
+const SW='<svg class="sw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l7 7M3 3h4M3 3v4M21 3l-7 7M21 3h-4M21 3v4M6 14l4 4M18 14l-4 4M8 16l-4 4M16 16l4 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 
 let ovKd=null,resTop=null;function closeOv(){document.getElementById('ov')?.remove();if(ovKd)document.removeEventListener('keydown',ovKd);ovKd=null}
@@ -280,6 +294,12 @@ function render(){r0();document.body.classList.toggle('lock',/^game/.test(app.cl
   app.querySelectorAll('.grid .card,.list li').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,12)));
   if(st.phase==='play')app.querySelector('.grid')?.classList.add('deal');
   if(st.phase==='champ')confetti()}
+function shareTop(c,n){const t=`My number one Burmese song: ${c.my||c.t} (${c.a}), the winner of my ${n}-song 1 vs 1. What's yours?`,u=location.href.split('#')[0];
+  const done=m=>{const b=$('#sh');if(b)b.textContent=m};
+  if(navigator.share)navigator.share({title:'တစ်ပုဒ်ပဲ ကယ်ပါ',text:t,url:u}).catch(()=>{});
+  else navigator.clipboard?.writeText(t+' '+u).then(()=>done('Copied, paste it anywhere'),()=>done('Could not copy'))}
+const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
+function warm(ids){(ids||[]).forEach(id=>{const i=new Image();i.src=thumb(id)})}
 function confetti(){if(RM)return;const c=document.createElement('div');c.className='conf';c.setAttribute('aria-hidden','true');
   c.innerHTML=Array.from({length:40},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#f2b705','#ff5a4f','#fff','#7fd1ff'][k%4]};animation-delay:${Math.random()*.6}s;animation-duration:${1.8+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
   document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
@@ -304,15 +324,15 @@ function r0(){
   if(st.phase==='end'||st.phase==='mine'){
     const today=st.phase==='end',L=(today?st.saved:mine).filter((x,i,a)=>a.indexOf(x)===i);
     app.innerHTML=`<div class="center"><h1>${today?(st.done?'Today’s rounds done':'Your songs'):'My saved songs'}</h1><p>${today?`${L.length} saved today.${st.done?' New rounds tomorrow.':''}`:`${L.length} songs saved on this device.`} You have ${mine.length} saved in all.</p>
-    <p>${L.length>1?`<button class="big" id="bt">⚔ 1 vs 1 with ${today?'this game’s':'all my'} ${L.length} songs</button> `:'<span class="hint">Save 2 or more songs to unlock 1 vs 1.</span> '}<button class="pill" id="home">Home</button>${!today&&mine.length?' <button class="pill" id="clr">Clear my saved songs</button>':''}</p>
+    <p>${L.length>1?`<button class="big" id="bt">${SW}1 vs 1 with ${today?'this game’s':'all my'} ${L.length} songs</button> `:'<span class="hint">Save 2 or more songs to unlock 1 vs 1.</span> '}<button class="pill" id="home">Home</button>${!today&&mine.length?' <button class="pill" id="clr">Clear my saved songs</button>':''}</p>
     <ol class="list">${L.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.t)} · ${esc(s.a)}</div><a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Full song on YouTube</a></div></li>`}).join('')}</ol></div>`;
     $('#bt')&&($('#bt').onclick=()=>battle(L));$('#home').onclick=home;const cl=$('#clr');if(cl)cl.onclick=()=>{if(cl.dataset.ok){mine=[];lsSet('sos-mine',[]);render()}else{cl.dataset.ok=1;cl.textContent='Tap again to clear all'}};return;
   }
   if(st.phase==='champ'){const b=st.b,rank=[b.queue[0],...b.out.slice().reverse()],c=byId(rank[0]);
-    app.innerHTML=`<div class="center"><p class="lbl">Your number one</p><div class="champ"><img alt="" src="${thumb(rank[0])}"><div><h1><span>${esc(c.my||c.t)}</span></h1><p>${esc(c.t)} · ${esc(c.a)}</p></div></div>
-    <p><button class="big" id="bt">Battle again</button> <button class="pill" id="home">Home</button></p>
+    app.innerHTML=`<div class="center"><p class="lbl">Your number one · ${rank.length} songs battled</p><div class="champ"><div class="cimg"><div class="crown land" aria-hidden="true">${CROWN}</div><img alt="" src="${thumb(rank[0])}"></div><div><h1 class="cmy">${esc(c.my||c.t)}</h1><p>${c.my&&c.my!==c.t?esc(c.t)+' · ':''}${esc(c.a)}</p></div></div>
+    <p class="btns"><button class="big" id="sh">Share my number one</button> <button class="pill" id="bt">Battle again</button> <button class="pill" id="home">Home</button></p>
     <h2>Your ranking</h2><ol class="list">${rank.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.a)}</div></div></li>`}).join('')}</ol></div>`;
-    $('#bt').onclick=battle;$('#home').onclick=home;return;
+    $('#bt').onclick=battle;$('#home').onclick=home;$('#sh').onclick=()=>shareTop(c,rank.length);return;
   }
   if(st.phase==='battle'){const b=st.b;
     app.className='game';app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>1 vs 1 · သင့်သီချင်းများ</span></div>
@@ -340,7 +360,7 @@ function bindStart(){$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($
 function home(){busy=false;stop();st.phase='start';snap();render()}
 function battle(list){if(Array.isArray(list))lastBattle=list.slice();const q=(lastBattle||mine).slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
   st={phase:'battle',genre:st.genre,tuning:false,saved:st.saved||[],cards:[q[0],q[1]],b:{rest:q.slice(2),out:[],done:0,total:q.length-1,stay:null}};snap();render();scrollTo({top:0})}
-let lastBattle=null,winBusy=false,leaving=false;function win(id){if(winBusy)return;winBusy=true;const b=st.b,i=st.cards.indexOf(id),lose=st.cards[1-i];stop();
+let lastBattle=null,winBusy=false,leaving=false;function win(id){if(winBusy)return;winBusy=true;buzz(20);if(st.b.rest[0])warm([st.b.rest[0]]);const b=st.b,i=st.cards.indexOf(id),lose=st.cards[1-i];stop();
   $('#c-'+CSS.escape(lose))?.classList.add(i===1?'out-l':'out-r');$('#c-'+CSS.escape(id))?.classList.add('won');
   setTimeout(()=>{winBusy=false;b.out.push(lose);b.done++;b.wins=b.stay===id?(b.wins||0)+1:1;b.moved=b.stay!==id;b.stay=id;
   const h=ls('sos-h2h',[]);h.push([id,lose,DAY]);lsSet('sos-h2h',h.slice(-500));
@@ -356,7 +376,7 @@ function cardHTML(id){
   const yt=`https://www.youtube.com/watch?v=${esc(id)}&t=${c.s}s`;
   return `<article class="card ${bad.has(id)?'bad':''}" id="c-${esc(id)}">
   <div class="cover"><img alt="" src="${thumb(id)}">${ytFailed?`<a class="pl" href="${yt}" target="_blank" rel="noopener" aria-label="Play on YouTube">${PLAY}</a>`:`<button class="pl" data-play="${esc(id)}" aria-label="Play chorus">${PLAY}</button>`}<div class="ring"><b id="p-${esc(id)}"></b></div></div>
-  <span class="neq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="my">${esc(s.my||s.t)}</p>${s.my?`<p class="t">${esc(s.t)}</p>`:''}<p class="a">${esc(s.a)}</p><span class="gn">${esc(s.gn)}</span>
+  <span class="neq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="my">${esc(s.my||s.t)}</p>${s.my&&s.my!==s.t?`<p class="t">${esc(s.t)}</p>`:''}<p class="a">${esc(s.a)}</p><span class="gn">${esc(s.gn)}</span>
   <div class="tune">${m(c.s)}–${m(c.e)} ${fix[id]?'(fixed)':'(guess)'}<button data-nudge="-5" data-id="${esc(id)}">−5s</button><button data-nudge="5" data-id="${esc(id)}">+5s</button></div>
   <button class="save" data-save="${esc(id)}">SAVE</button></article>`;
 }
@@ -369,7 +389,7 @@ function demoPct(ids,mine){
   const d=100-p.reduce((a,b)=>a+b,0);p[p.indexOf(Math.max(...p))]+=d;return Object.fromEntries(ids.map((id,k)=>[id,p[k]]));
 }
 function save(id){
-  if(busy)return;busy=true;st.saved.push(id);mine=[id,...mine.filter(x=>x!==id)];lsSet('sos-mine',mine);setProg();snap();const c=app.querySelector('.count');if(c)c.textContent=st.saved.length;
+  if(busy)return;busy=true;buzz(25);st.saved.push(id);warm(dayRounds(st.genre)[st.round]);mine=[id,...mine.filter(x=>x!==id)];lsSet('sos-mine',mine);setProg();snap();const c=app.querySelector('.count');if(c)c.textContent=st.saved.length;
   const pct=demoPct(st.cards,id),top=st.cards.reduce((a,b)=>pct[b]>pct[a]?b:a);
   resTop=top;if(playing!==top)play(top);else{try{const p=P[top];p.unMute();p.setVolume(100);p.playVideo()}catch(e){}}
   app.querySelector('.grid').classList.add('results');
@@ -453,6 +473,9 @@ function terms(){
 }
 let termsKd=null;function closeTerms(){document.getElementById('terms')?.remove();if(termsKd)document.removeEventListener('keydown',termsKd);termsKd=null}
 function snap(){window.claude?.hot?.snapshot?.(()=>st)}
+document.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea')||e.metaKey||e.ctrlKey||e.altKey||$('#terms'))return;
+  if((st.phase==='play'&&!busy)||st.phase==='battle'){const n=+e.key;if(n>=1&&n<=st.cards.length){e.preventDefault();play(st.cards[n-1]);return}}
+  if(e.key===' '&&playing){e.preventDefault();stop()}});
 window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(st.cards&&st.cards.length)prep(st.cards)};
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';tag.onerror=()=>{ytFailed=true;render()};document.body.appendChild(tag);
 setTimeout(()=>{if(!ytReady&&!ytFailed){ytFailed=true;render()}},8000);
