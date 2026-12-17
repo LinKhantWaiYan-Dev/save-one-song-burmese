@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .list li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px}
 .list img{width:56px;height:56px;border-radius:8px;object-fit:cover}
 .list a{color:var(--gold)}
-#yt{position:fixed;left:-400px;top:0;width:200px;height:113px;border-radius:12px 12px 0 0;overflow:hidden;opacity:0;pointer-events:none;z-index:5}
+#yt{position:fixed;left:0;top:0;width:200px;height:113px;border-radius:12px 12px 0 0;overflow:hidden;opacity:0;pointer-events:none;z-index:5}
 #yt.on{opacity:1}
 #ytb{position:fixed;z-index:7;width:56px;height:56px;border-radius:50%;border:2px solid #1a1530;background:var(--gold);display:none;place-items:center;padding:0;box-shadow:0 4px 16px #000a}#ytb.on{display:grid}#ytb svg{width:24px;height:24px;fill:#1a1530}#yt{background:#000}#yt iframe{position:absolute;left:0;top:0;width:256px;height:144px;transform-origin:0 0;transform:scale(var(--sc,1))}
 #ytb.load::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;border-top-color:var(--gold);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -237,6 +237,10 @@ body{overflow-x:hidden}
 .list a{font-size:13px}
 @media(max-width:700px){.champ{flex-direction:column;text-align:center;margin-top:44px}.champ img{width:200px;height:200px}}
 #startbox.reset{animation:chipon .4s}
+.rdot{position:absolute;left:8px;top:8px;z-index:3;font:800 11px Figtree;color:#0b3;background:#04140acc;border:1px solid #2e6;border-radius:99px;padding:1px 8px 1px 18px;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}
+.rdot::before{content:'';position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#2e6;box-shadow:0 0 6px #2e6}
+.card.rdy .rdot{opacity:1;transform:none;color:#7f7}
+.ready{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:1.4em}.ready i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px;animation:eqb .8s infinite alternate}.ready i.ok{background:#2e6;animation:none}
 </style>
 </head>
 <body>
@@ -317,7 +321,7 @@ function r0(){
     <div class="chips" role="group" aria-label="Genre">${G.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${(st.genre||'All')===g}">${g==='All'?'All genres':esc(g)}</button>`).join('')}</div>
     <div id="startbox">${startBox()}</div>
     <ol class="steps"><li><b>1</b>Listen to 8 choruses</li><li><b>2</b>Save just one</li><li><b>3</b>See what others saved</li><li><b>4</b>Battle your saves 1 vs 1</li></ol>
-    <p class="count2">${SONGS.length} songs · new rounds every day · same songs for everyone</p><p class="dev">Developed by <b>${esc(DEV)}</b> · <a href="#terms" id="tl">စည်းမျဉ်းနှင့် ကိုယ်ရေးအချက်အလက်</a></p></div></section>`;
+    <p class="count2">${SONGS.length} songs · new rounds every day · same songs for everyone</p><p class="ready" id="rdy" aria-live="polite"></p><p class="dev">Developed by <b>${esc(DEV)}</b> · v1217.1147 · <a href="#terms" id="tl">စည်းမျဉ်းနှင့် ကိုယ်ရေးအချက်အလက်</a></p></div></section>`;
     app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;warmTo=0;app.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#startbox').innerHTML=startBox();bindStart()});bindStart();
     $('#tl').onclick=e=>{e.preventDefault();terms()};
     return;
@@ -358,7 +362,8 @@ function startBox(){const p=prog(st.genre),n=dayRounds(st.genre).length;
   return `${p&&p.round<=n?`<button class="go" id="go">${PLAY}Continue · round ${p.round} of ${n}</button><button class="pill" id="over">Start over</button>`:p?`<button class="go" id="over">${PLAY}Play today’s rounds again</button>`:`<button class="go" id="go">${PLAY}Start today’s rounds</button>`}
   ${mine.length?`<button class="pill" id="mine">My saved songs (${mine.length})</button>`:''}`}
 let preIds=[];function homeNext(){const DR=dayRounds(st.genre),p=prog(st.genre);return (DR[(p&&p.round<=DR.length?p.round:1)-1]||[]).slice()}
-function preload(){if(st.phase!=='start')return;const DR=dayRounds(st.genre),p=prog(st.genre),r=p&&p.round<=DR.length?p.round:1;warmTo=r-1;warmRounds(r);prep(ahead(r))}
+function updReady(){const e=$('#rdy');if(!e||!preIds.length)return;const n=preIds.filter(x=>armed[x]).length;e.innerHTML=`<i class="${n===preIds.length?'ok':''}"></i>${n} of ${preIds.length} songs ready to play`}
+function preload(){if(st.phase!=='start')return;const DR=dayRounds(st.genre),p=prog(st.genre),r=p&&p.round<=DR.length?p.round:1;warmTo=r-1;warmRounds(r);prep(ahead(r));updReady()}
 function bindStart(){preload();$('#go')&&($('#go').onclick=()=>start(true));$('#over')&&($('#over').onclick=()=>{const q=ls('sos-prog',{});delete q[DAY+'|'+(st.genre||'All')];lsSet('sos-prog',q);const sb=$('#startbox');sb.innerHTML=startBox();sb.classList.remove('reset');void sb.offsetWidth;sb.classList.add('reset');bindStart();$('#go')?.focus()});$('#mine')&&($('#mine').onclick=()=>{st.phase='mine';snap();render()})}
 function home(){busy=false;stop();st.phase='start';snap();render()}
 function battle(list){if(Array.isArray(list))lastBattle=list.slice();const q=(lastBattle||mine).slice(),R=Math.random;for(let i=q.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
@@ -377,8 +382,8 @@ function bind(r){
 function cardHTML(id){
   const s=byId(id),c=clip(s),m=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
   const yt=`https://www.youtube.com/watch?v=${esc(id)}&t=${c.s}s`;
-  return `<article class="card ${bad.has(id)?'bad':''}" id="c-${esc(id)}">
-  <div class="cover"><img alt="" src="${thumb(id)}">${ytFailed?`<a class="pl" href="${yt}" target="_blank" rel="noopener" aria-label="Play on YouTube">${PLAY}</a>`:`<button class="pl" data-play="${esc(id)}" aria-label="Play chorus">${PLAY}</button>`}<div class="ring"><b id="p-${esc(id)}"></b></div></div>
+  return `<article class="card ${bad.has(id)?'bad':''} ${armed[id]?'rdy':''}" id="c-${esc(id)}">
+  <div class="cover"><img alt="" src="${thumb(id)}"><span class="rdot" title="Ready to play">Ready</span>${ytFailed?`<a class="pl" href="${yt}" target="_blank" rel="noopener" aria-label="Play on YouTube">${PLAY}</a>`:`<button class="pl" data-play="${esc(id)}" aria-label="Play chorus">${PLAY}</button>`}<div class="ring"><b id="p-${esc(id)}"></b></div></div>
   <span class="neq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="my">${esc(s.my||s.t)}</p>${s.my&&s.my!==s.t?`<p class="t">${esc(s.t)}</p>`:''}<p class="a">${esc(s.a)}</p><span class="gn">${esc(s.gn)}</span>
   <div class="tune">${m(c.s)}–${m(c.e)} ${fix[id]?'(fixed)':'(guess)'}<button data-nudge="-5" data-id="${esc(id)}">−5s</button><button data-nudge="5" data-id="${esc(id)}">+5s</button></div>
   <button class="save" data-save="${esc(id)}">SAVE</button></article>`;
@@ -409,14 +414,14 @@ function save(id){
   ovKd=kd;document.addEventListener('keydown',kd);setTimeout(()=>{ov.classList.add('on');$('#nx')?.focus({preventScroll:true})},1300);
   setTimeout(place,350);setTimeout(place,1400);
 }
-function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f)f.style.display=k===id?'block':'none'}}
+function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f){f.style.opacity=k===id?'1':'0';f.style.zIndex=k===id?'2':'1'}}}
 const tmr={},mkNow={};let chain=[],chainT=null;
 function adv(id){if(id&&chain.cur!==id)return;clearTimeout(chainT);chain.cur=null;while(chain.length){const n=chain.shift();if(mkNow[n]){clearTimeout(tmr[n]);mkNow[n]();return}}}
 function mk(id,delay){const s=byId(id),d=document.createElement('div');d.id='yp-'+id;$('#yt').appendChild(d);
   const make=()=>{delete mkNow[id];if(!st.cards.includes(id)&&!preIds.includes(id)){d.remove();adv(chain.cur===id?id:null);return}if(P[id])return;chain.cur=id;clearTimeout(chainT);chainT=setTimeout(()=>adv(id),5000);
     P[id]=new YT.Player(d.id,{width:256,height:144,videoId:id,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,start:clip(s).s,origin:location.origin,widget_referrer:location.href},events:{
-      onReady:e=>{try{if(playing===id){e.target.unMute();e.target.seekTo(clip(s).s,true);e.target.playVideo();vis(id)}else{e.target.mute();e.target.seekTo(clip(s).s,true);e.target.playVideo()}}catch(x){}},
-      onStateChange:e=>{if(playing===id){const b=$('#ytb');if(b)b.classList.toggle('load',e.data===3||e.data===-1)}if(e.data===1&&!armed[id]){armed[id]=1;adv(id);if(playing!==id){e.target.pauseVideo();e.target.seekTo(clip(s).s,true)}e.target.unMute();if(!anyOk){anyOk=true;[...pend].forEach(x=>{pend.delete(x);broken(x)})}}},
+      onReady:e=>{setTimeout(()=>adv(id),wait(400)||300);try{if(playing===id){e.target.unMute();e.target.seekTo(clip(s).s,true);e.target.playVideo();vis(id)}else{e.target.mute();e.target.seekTo(clip(s).s,true);e.target.playVideo()}}catch(x){}},
+      onStateChange:e=>{if(playing===id){const b=$('#ytb');if(b)b.classList.toggle('load',e.data===3||e.data===-1)}if(e.data===1&&!armed[id]){armed[id]=1;adv(id);$('#c-'+CSS.escape(id))?.classList.add('rdy');updReady();if(playing!==id){e.target.pauseVideo();e.target.seekTo(clip(s).s,true)}e.target.unMute();if(!anyOk){anyOk=true;[...pend].forEach(x=>{pend.delete(x);broken(x)})}}},
       onError:()=>{adv(id);if(playing===id)stop();if(anyOk)broken(id);else{pend.add(id);mark(id)}}
     }})};mkNow[id]=make;tmr[id]=setTimeout(make,delay)}
 function mark(id){const el=$('#c-'+CSS.escape(id));if(el){el.classList.add('bad');const a=el.querySelector('.a');if(!a.dataset.bad){a.dataset.bad=1;a.textContent+=' · can’t play here'}}}
