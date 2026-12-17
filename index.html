@@ -145,7 +145,7 @@ const SONGS=[{"id":"qc1zq4cXVLQ","my":"အိပ်မက်ရဲ့အသက�
 const PER=8,$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let fix={};try{fix=JSON.parse(localStorage.getItem('sos-fix')||'{}')}catch(e){}
-const clip=s=>{const f=fix[s.id];return f?{s:f[0],e:f[1]}:{s:s.s,e:s.e}};
+const CLIP=60,clip=s=>{const f=fix[s.id],st=f?f[0]:s.s,end=s.d?Math.max(st+15,Math.min(st+CLIP,s.d-1)):st+CLIP;return{s:st,e:end}};
 const byId=id=>SONGS.find(s=>s.id===id);
 let st={phase:'start',round:0,cards:[],saved:[],used:[],tuning:false};
 let ytReady=false,ytFailed=false,playing=null,timer=null,bad=new Set(),busy=false;
