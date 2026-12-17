@@ -5,156 +5,165 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Save One Song: Burmese Edition</title>
-<meta name="claude:search" content="A music game with well-known Burmese songs. Each round shows eight songs from mixed genres; the player listens to a short chorus clip of each and saves just one. After ten rounds the saved songs form a personal playlist. Dark night-blue page with gold accents, song cards in Burmese and romanized titles.">
+<meta name="description" content="Eight Burmese hits per round. Play their choruses and save one. Keep going as long as you like.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff8e7,#0d1330);--panel:light-dark(#ffffff,#161e45);--ink:light-dark(#1a1530,#f6f1e3);--mute:light-dark(#5b5570,#aab0d0);--gold:#f2b705;--red:light-dark(#c4161c,#ff5a4f);--line:light-dark(#e9dfc4,#2a336a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0b1030;--bg2:#141b4a;--gold:#f2b705;--red:#ff5a4f;--ink:#f6f1e3;--mute:#a9afd6;--card:#161e52}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,Padauk,system-ui,sans-serif;overflow-x:clip}
-header{background:#0d1330;color:#f6f1e3;padding:28px 16px 22px;border-bottom:6px solid var(--gold)}
-.wrap{max-width:1100px;margin:0 auto}
-h1{font:800 clamp(30px,6vw,50px)/1.05 Figtree,sans-serif;margin:0}
-h1 span{font-family:Padauk,sans-serif;font-weight:700;display:block;font-size:.6em;color:var(--gold);margin-top:8px}
-.sub{color:#c9cde6;margin:10px 0 0;max-width:62ch}
-main{padding:20px 16px 48px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.dots{display:flex;gap:6px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--gold)}.dots i.now{background:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
-.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,border-color .15s}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#24307a 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.45 Figtree,Padauk,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.brand{font:800 20px/1.1 Figtree;margin-right:auto}
+.brand b{color:var(--gold)}
+.brand span{display:block;font:700 14px/1.6 Padauk;color:var(--mute)}
+.pill{border:2px solid #fff3;background:#0006;border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pill.gold{background:var(--gold);border-color:var(--gold);color:#1a1530}
+.count{font-weight:800;color:var(--gold)}
+.round{text-align:center;margin:4px 0 12px}
+.round h2{margin:0;font:800 clamp(26px,4vw,40px)/1.1 Figtree;color:var(--gold)}
+.round p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1200px;margin:0 auto;padding:0 16px 32px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.card{background:var(--card);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;border:3px solid transparent;transition:transform .2s,opacity .3s,border-color .2s}
 .card.playing{border-color:var(--gold)}
-.card.saved{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 35%,transparent)}
-.card.gone{opacity:.35}
-.thumb{aspect-ratio:16/9;border-radius:10px;background:#0d1330 center/cover no-repeat;position:relative;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.my{font:700 20px/1.5 Padauk,sans-serif;margin:0}
-.t{font-weight:600;margin:0}
-.a{color:var(--mute);margin:0;font-size:15px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-button,.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-button.save{background:var(--gold);border-color:var(--gold);color:#1a1530}
-button.big{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;min-height:52px;padding:0 26px}
-button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-button:disabled{opacity:.4;cursor:default}
-.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog b{display:block;height:100%;width:0;background:var(--gold)}
-.tune{display:none;gap:6px;align-items:center;font-size:14px;color:var(--mute);flex-wrap:wrap}.tuning .tune{display:flex}
-.tune button{min-height:36px;padding:0 10px;font-size:14px}
-.tag{font-size:13px;color:var(--mute)}
-.note{background:var(--panel);border:2px dashed var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px}
-.end ol{padding-left:1.4em}.end li{margin:6px 0}
-.rules{color:var(--mute);font-size:15px;max-width:70ch}
-#yt{position:fixed;right:12px;bottom:12px;width:240px;height:135px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #0008;transform:translateX(calc(100% + 40px))}#yt.on{transform:none}#yt iframe{width:100%;height:100%}
-textarea{width:100%;min-height:90px;font:14px monospace;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+.card.saved{border-color:var(--gold);transform:scale(1.04)}
+.card.gone{opacity:.15}
+.cover{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
+.cover img{width:100%;height:100%;object-fit:cover;transform:scale(1.35)}
+.pl{position:absolute;right:8px;bottom:8px;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:#0b1030cc;display:grid;place-items:center;padding:0}
+.pl svg{width:22px;height:22px;fill:var(--gold)}
+.ring{position:absolute;inset:auto 0 0 0;height:5px;background:#0008}.ring b{display:block;height:100%;width:0;background:var(--gold)}
+.my{font:700 17px/1.55 Padauk;margin:0;overflow-wrap:anywhere}
+.t{font-weight:600;margin:0;font-size:14px;overflow-wrap:anywhere}
+.a{color:var(--mute);margin:0;font-size:14px}
+.gn{font-size:12px;color:var(--gold);border:1px solid #f2b70566;border-radius:99px;padding:1px 8px;align-self:flex-start}
+.save{margin-top:auto;background:var(--gold);color:#1a1530;border:0;border-radius:10px;min-height:44px;font-weight:800;letter-spacing:.02em}
+.bad .pl{opacity:.3}
+.tune{display:none;gap:6px;font-size:13px;color:var(--mute);align-items:center;flex-wrap:wrap}.tuning .tune{display:flex}
+.tune button{background:#0006;border:1px solid #fff3;border-radius:8px;min-height:32px;padding:0 8px}
+.center{max-width:720px;margin:6vh auto;padding:0 16px;text-align:center}
+.center h1{font:800 clamp(34px,7vw,60px)/1.05 Figtree;margin:0}
+.center h1 span{display:block;font:700 .5em/1.7 Padauk;color:var(--gold)}
+.center p{color:var(--mute)}
+.big{background:var(--red);border:0;color:#fff;border-radius:999px;min-height:56px;padding:0 34px;font-weight:800;font-size:19px}
+.list{text-align:left;display:grid;gap:10px;margin:20px 0;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px}
+.list img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+.list a{color:var(--gold)}
+#yt{position:fixed;right:12px;bottom:12px;width:200px;height:113px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #000a;transform:translateX(calc(100% + 40px));transition:transform .2s;z-index:5}
+#yt.on{transform:none}#yt iframe{width:100%;height:100%}
+textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px solid #fff3;border-radius:8px}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 24px}
+.foot button{background:none;border:0;text-decoration:underline;color:var(--mute);min-height:44px}
+@media(prefers-reduced-motion:reduce){.card,#yt{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>Save One Song<span>မြန်မာသီချင်း တစ်ပုဒ်ပဲ ကယ်ပါ</span></h1>
-<p class="sub">Eight Burmese hits, one lifeboat. Hear the chorus of each, then save the one you can't live without.</p>
-</div></header>
-<main><div class="wrap" id="app"></div></main>
+<div id="app"></div>
 <div id="yt"></div>
 <script>
-const SONGS=[{"id":"qc1zq4cXVLQ","my":"အိပ်မက်ရဲ့အသက်","t":"Eain Met Yae A Thet (Life of Dream)","a":"Bunny Phyoe ft. Bobby Soxer","d":350,"s":94,"e":119,"g":1,"v":"47M","gn":"Pop / R&B"},{"id":"-dqs4BgIicg","my":"ကမ္ဘာအဆက်ဆက်","t":"Kabar A Sat Sat","a":"Bunny Phyoe ft. Amera Hpone","d":230,"s":62,"e":87,"g":1,"v":"30M","gn":"Pop / R&B"},{"id":"UCWooncYMbU","my":"အပေါ်ယံများ","t":"A Paw Yan Myar","a":"Bunny Phyoe ft. Double J","d":318,"s":86,"e":111,"g":1,"v":"26M","gn":"Pop / R&B"},{"id":"CjIEYEOX2FQ","my":"လေထဲကအိမ်","t":"Lay Htel Ka Eain","a":"Bunny Phyoe ft. Amera Hpone","d":252,"s":68,"e":93,"g":1,"v":"23M","gn":"Pop / R&B"},{"id":"lMorVhR-AWM","my":"အစားထိုး","t":"A Sar Htoe","a":"Bunny Phyoe ft. Myet Myet","d":245,"s":66,"e":91,"g":1,"v":"22M","gn":"Pop / R&B"},{"id":"mipmHFaI2dU","my":"နင်ပျော်ရင်","t":"Nin Pyaw Yin","a":"Bunny Phyoe","d":299,"s":81,"e":106,"g":1,"v":"20M","gn":"Pop / R&B"},{"id":"hti0ddRJ2ZY","my":"ချစ်တယ်ဟုတ်","t":"Chit Tal Hote","a":"Bunny Phyoe","d":254,"s":69,"e":94,"g":1,"v":"16M","gn":"Pop / R&B"},{"id":"iHLrjM8QT1o","my":"မျက်နှာလွှဲ","t":"Myet Hnar Hlwel","a":"Bunny Phyoe ft. KiKi Kyaw Zaw","d":294,"s":79,"e":104,"g":1,"v":"11M","gn":"Pop / R&B"},{"id":"nM-QcontYyQ","my":"သိင်္ဂါရသီချင်းတစ်ပုဒ်","t":"Theingaya Tha Chin Ta Bote","a":"Sai Sai Kham Leng ft. Mg Mg Pyae Sone","d":325,"s":88,"e":113,"g":1,"v":"30M","gn":"Pop / hip-hop"},{"id":"YMgTCQjiu3M","my":"တောဂေါ်လီ","t":"Taw Golli","a":"Sai Sai Kham Leng & John Zayya","d":244,"s":66,"e":91,"g":1,"v":"16M","gn":"Pop / hip-hop"},{"id":"Ha4y4VdAlyM","my":"ဖုတ်လှိုက်ဖုတ်လှိုက်","t":"Phote Hlite Phote Hlite","a":"Sai Sai Kham Leng, John & Thiri Swe","d":233,"s":63,"e":88,"g":1,"v":"15M","gn":"Pop / hip-hop"},{"id":"jkKd1zBIF8E","my":"သူငယ်ချင်းလေးပါတဲ့","t":"Thu Nge Chin Lay Par Dae","a":"Sai Sai Kham Leng ft. Nanda Sai","d":251,"s":68,"e":93,"g":1,"v":"10M","gn":"Pop / hip-hop"},{"id":"_gwHqErL5vI","my":"နှစ်လေးငါးခြောက်ဆယ်","t":"Hnit Lay Ngar Chout Sal","a":"Sai Sai Kham Leng","d":281,"s":76,"e":101,"g":1,"v":"5.7M","gn":"Pop / hip-hop"},{"id":"5NoBWcCWhic","my":"ရင်ထဲမှာ","t":"Yin Htal Mhar","a":"Hlwan Paing","d":268,"s":72,"e":97,"g":1,"v":"24M","gn":"Pop ballad"},{"id":"wO9phV3oBe0","my":"မျှော်နေမယ်ဆောင်း","t":"Hmyaw Nay Mal Saung","a":"Hlwan Paing, Yaw Min Oo & Lil Chan","d":299,"s":81,"e":106,"g":1,"v":"23M","gn":"Pop ballad"},{"id":"0Wc7M2AcJ3w","my":"ချစ်တိုင်းလည်းမညား","t":"Chit Tine Lal Ma Nyar","a":"Hlwan Paing ft. He' Lay","d":222,"s":60,"e":85,"g":1,"v":"21M","gn":"Pop ballad"},{"id":"-M-coO2afQg","my":"ကြည်ဖြူမယ်ဆိုရင်","t":"Kyi Phyu Mal So Yin","a":"Hlwan Paing & Yaw Min Oo","d":169,"s":46,"e":71,"g":1,"v":"14M","gn":"Pop ballad"},{"id":"h6W_fZ90v3w","my":"တရွာသားအချစ်","t":"Ta Ywar Thar A Chit","a":"Hlwan Paing ft. Lil Chan","d":183,"s":49,"e":74,"g":1,"v":"5.2M","gn":"Pop ballad"},{"id":"NPnEtJegJBc","my":"တစ်ခါကတက္ကသိုလ်","t":"Ta Khar Ka Thet Ka Tho","a":"Hlwan Paing","d":364,"s":95,"e":120,"g":1,"v":"4.8M","gn":"Pop ballad"},{"id":"ctU8BYyLHtY","my":"အမဲလိုက်အက","t":"A Mel Lite A Ka","a":"Lay Phyu (Iron Cross)","d":239,"s":65,"e":90,"g":1,"v":"3.7M","gn":"Rock"},{"id":"QquAAk7TqrY","my":"အသုံးမကျတဲ့နှင်းဆီ","t":"A Thone Ma Kya Tae Hnin Si","a":"Lay Phyu (Iron Cross)","d":288,"s":78,"e":103,"g":1,"v":"7.2M","gn":"Rock"},{"id":"Jx3JOOlVQHI","my":"မျှော်လင့်ခြင်းလေး / ငါ့ရဲ့လမင်း","t":"Myaw Lint Chin Lay / Ngar Yae La Min (Live)","a":"Lay Phyu (Iron Cross)","d":342,"s":92,"e":117,"g":1,"v":"3.5M","gn":"Rock"},{"id":"sNSyO3mQX_o","my":"မဉ္ဇူရီ","t":"Myit Zuri","a":"Lay Phyu (Iron Cross)","d":348,"s":94,"e":119,"g":1,"v":"1.5M","gn":"Rock"},{"id":"ZMKEqvos7WI","my":"အိမ်ကိုပြန်ခဲ့တော့","t":"Eain Ko Pyan Khae Tot","a":"Lay Phyu & Myo Gyi","d":259,"s":70,"e":95,"g":1,"v":"159K","gn":"Rock"},{"id":"2kiJH13S7eU","my":"အသစ်ကမ္ဘာသို့","t":"A Thit Kabar Thoh","a":"Iron Cross Group","d":218,"s":59,"e":84,"g":1,"v":"166K","gn":"Rock"},{"id":"6-FFrDTGnpA","my":"ချစ်တိုင်းလည်းမညား","t":"Chit Tine Lal Ma Nyar (Live)","a":"Htoo Eain Thin","d":287,"s":77,"e":102,"g":1,"v":"11M","gn":"Classic folk-pop"},{"id":"CE7vu-JF_r0","my":"နွေဦးကံ့ကော်","t":"Nway Oo Kant Kaw","a":"Htoo Eain Thin","d":177,"s":48,"e":73,"g":1,"v":"5.8M","gn":"Classic folk-pop"},{"id":"fBI3HmECOrE","my":"အချစ်ဆိုသည်မှာ","t":"A Chit So Thi Mhar","a":"Htoo Eain Thin","d":314,"s":85,"e":110,"g":1,"v":"","gn":"Classic folk-pop"},{"id":"ABk5JUXFil0","my":"ဒီထက်ပိုပြီးမတတ်နိုင်ဘူး","t":"Di Htet Po Pyi Ma Tat Naing Buu","a":"Sai Htee Saing","d":214,"s":58,"e":83,"g":1,"v":"40M","gn":"Classic (Shan) pop"},{"id":"Kkgtl-Ql1U0","my":"သိပ်သိပ်ချစ်ရတဲ့နွဲ့တင်ရယ်","t":"Theit Theit Chit Ya Tae Nwe Tin Yal","a":"Sai Htee Saing","d":225,"s":61,"e":86,"g":1,"v":"20M","gn":"Classic (Shan) pop"},{"id":"h5vGUd4uJ7I","my":"ချစ်သူလမ်းကြား","t":"Chit Thu Lan Kyar","a":"Sai Htee Saing","d":220,"s":59,"e":84,"g":1,"v":"12M","gn":"Classic (Shan) pop"},{"id":"ErJ9yKbuE7Q","my":"စဉ်းစားပါဦး","t":"Sin Sar Par Ohn","a":"Sai Htee Saing","d":214,"s":58,"e":83,"g":1,"v":"9.4M","gn":"Classic (Shan) pop"},{"id":"6ALgUoCqlyg","my":"အရင်လိုဘဝမျိုး ရောက်ချင်တယ်","t":"A Yin Lo Bawa Myo Yout Chin Tal","a":"Sai Htee Saing","d":269,"s":73,"e":98,"g":1,"v":"5.8M","gn":"Classic (Shan) pop"},{"id":"Z5WMUUa6c6M","my":"ရေလိုက်ငါးလိုက်","t":"Yay Lite Ngar Lite","a":"Sai Htee Saing","d":341,"s":92,"e":117,"g":1,"v":"5.6M","gn":"Classic (Shan) pop"},{"id":"DKhn1jv493c","my":"ချယ်ရီကိုသာပန်ပါကွယ်","t":"Cherry Ko Thar Pan Par Kwel","a":"Sai Htee Saing","d":266,"s":72,"e":97,"g":1,"v":"2.7M","gn":"Classic (Shan) pop"}];
+const SONGS=[{"id":"qc1zq4cXVLQ","my":"အိပ်မက်ရဲ့အသက်","t":"Eain Met Yae A Thet (Life of Dream)","a":"Bunny Phyoe ft. Bobby Soxer","d":350,"s":94,"e":119,"g":1,"v":"47M","gn":"Pop"},{"id":"-dqs4BgIicg","my":"ကမ္ဘာအဆက်ဆက်","t":"Kabar A Sat Sat","a":"Bunny Phyoe ft. Amera Hpone","d":230,"s":62,"e":87,"g":1,"v":"30M","gn":"Pop"},{"id":"UCWooncYMbU","my":"အပေါ်ယံများ","t":"A Paw Yan Myar","a":"Bunny Phyoe ft. Double J","d":318,"s":86,"e":111,"g":1,"v":"26M","gn":"Pop"},{"id":"CjIEYEOX2FQ","my":"လေထဲကအိမ်","t":"Lay Htel Ka Eain","a":"Bunny Phyoe ft. Amera Hpone","d":252,"s":68,"e":93,"g":1,"v":"23M","gn":"Pop"},{"id":"lMorVhR-AWM","my":"အစားထိုး","t":"A Sar Htoe","a":"Bunny Phyoe ft. Myet Myet","d":245,"s":66,"e":91,"g":1,"v":"22M","gn":"Pop"},{"id":"mipmHFaI2dU","my":"နင်ပျော်ရင်","t":"Nin Pyaw Yin","a":"Bunny Phyoe","d":299,"s":81,"e":106,"g":1,"v":"20M","gn":"Pop"},{"id":"hti0ddRJ2ZY","my":"ချစ်တယ်ဟုတ်","t":"Chit Tal Hote","a":"Bunny Phyoe","d":254,"s":69,"e":94,"g":1,"v":"16M","gn":"Pop"},{"id":"iHLrjM8QT1o","my":"မျက်နှာလွှဲ","t":"Myet Hnar Hlwel","a":"Bunny Phyoe ft. KiKi Kyaw Zaw","d":294,"s":79,"e":104,"g":1,"v":"11M","gn":"Pop"},{"id":"nM-QcontYyQ","my":"သိင်္ဂါရသီချင်းတစ်ပုဒ်","t":"Theingaya Tha Chin Ta Bote","a":"Sai Sai Kham Leng ft. Mg Mg Pyae Sone","d":325,"s":88,"e":113,"g":1,"v":"30M","gn":"Pop"},{"id":"YMgTCQjiu3M","my":"တောဂေါ်လီ","t":"Taw Golli","a":"Sai Sai Kham Leng & John Zayya","d":244,"s":66,"e":91,"g":1,"v":"16M","gn":"Pop"},{"id":"Ha4y4VdAlyM","my":"ဖုတ်လှိုက်ဖုတ်လှိုက်","t":"Phote Hlite Phote Hlite","a":"Sai Sai Kham Leng, John & Thiri Swe","d":233,"s":63,"e":88,"g":1,"v":"15M","gn":"Pop"},{"id":"jkKd1zBIF8E","my":"သူငယ်ချင်းလေးပါတဲ့","t":"Thu Nge Chin Lay Par Dae","a":"Sai Sai Kham Leng ft. Nanda Sai","d":251,"s":68,"e":93,"g":1,"v":"10M","gn":"Pop"},{"id":"_gwHqErL5vI","my":"နှစ်လေးငါးခြောက်ဆယ်","t":"Hnit Lay Ngar Chout Sal","a":"Sai Sai Kham Leng","d":281,"s":76,"e":101,"g":1,"v":"5.7M","gn":"Pop"},{"id":"5NoBWcCWhic","my":"ရင်ထဲမှာ","t":"Yin Htal Mhar","a":"Hlwan Paing","d":268,"s":72,"e":97,"g":1,"v":"24M","gn":"Ballad"},{"id":"wO9phV3oBe0","my":"မျှော်နေမယ်ဆောင်း","t":"Hmyaw Nay Mal Saung","a":"Hlwan Paing, Yaw Min Oo & Lil Chan","d":299,"s":81,"e":106,"g":1,"v":"23M","gn":"Ballad"},{"id":"0Wc7M2AcJ3w","my":"ချစ်တိုင်းလည်းမညား","t":"Chit Tine Lal Ma Nyar","a":"Hlwan Paing ft. He' Lay","d":222,"s":60,"e":85,"g":1,"v":"21M","gn":"Ballad"},{"id":"-M-coO2afQg","my":"ကြည်ဖြူမယ်ဆိုရင်","t":"Kyi Phyu Mal So Yin","a":"Hlwan Paing & Yaw Min Oo","d":169,"s":46,"e":71,"g":1,"v":"14M","gn":"Ballad"},{"id":"h6W_fZ90v3w","my":"တရွာသားအချစ်","t":"Ta Ywar Thar A Chit","a":"Hlwan Paing ft. Lil Chan","d":183,"s":49,"e":74,"g":1,"v":"5.2M","gn":"Ballad"},{"id":"NPnEtJegJBc","my":"တစ်ခါကတက္ကသိုလ်","t":"Ta Khar Ka Thet Ka Tho","a":"Hlwan Paing","d":364,"s":95,"e":120,"g":1,"v":"4.8M","gn":"Ballad"},{"id":"ctU8BYyLHtY","my":"အမဲလိုက်အက","t":"A Mel Lite A Ka","a":"Lay Phyu (Iron Cross)","d":239,"s":65,"e":90,"g":1,"v":"3.7M","gn":"Rock"},{"id":"QquAAk7TqrY","my":"အသုံးမကျတဲ့နှင်းဆီ","t":"A Thone Ma Kya Tae Hnin Si","a":"Lay Phyu (Iron Cross)","d":288,"s":78,"e":103,"g":1,"v":"7.2M","gn":"Rock"},{"id":"Jx3JOOlVQHI","my":"မျှော်လင့်ခြင်းလေး / ငါ့ရဲ့လမင်း","t":"Myaw Lint Chin Lay / Ngar Yae La Min (Live)","a":"Lay Phyu (Iron Cross)","d":342,"s":92,"e":117,"g":1,"v":"3.5M","gn":"Rock"},{"id":"sNSyO3mQX_o","my":"မဉ္ဇူရီ","t":"Myit Zuri","a":"Lay Phyu (Iron Cross)","d":348,"s":94,"e":119,"g":1,"v":"1.5M","gn":"Rock"},{"id":"ZMKEqvos7WI","my":"အိမ်ကိုပြန်ခဲ့တော့","t":"Eain Ko Pyan Khae Tot","a":"Lay Phyu & Myo Gyi","d":259,"s":70,"e":95,"g":1,"v":"159K","gn":"Rock"},{"id":"2kiJH13S7eU","my":"အသစ်ကမ္ဘာသို့","t":"A Thit Kabar Thoh","a":"Iron Cross Group","d":218,"s":59,"e":84,"g":1,"v":"166K","gn":"Rock"},{"id":"6-FFrDTGnpA","my":"ချစ်တိုင်းလည်းမညား","t":"Chit Tine Lal Ma Nyar (Live)","a":"Htoo Eain Thin","d":287,"s":77,"e":102,"g":1,"v":"11M","gn":"Ballad"},{"id":"CE7vu-JF_r0","my":"နွေဦးကံ့ကော်","t":"Nway Oo Kant Kaw","a":"Htoo Eain Thin","d":177,"s":48,"e":73,"g":1,"v":"5.8M","gn":"Ballad"},{"id":"fBI3HmECOrE","my":"အချစ်ဆိုသည်မှာ","t":"A Chit So Thi Mhar","a":"Htoo Eain Thin","d":314,"s":85,"e":110,"g":1,"v":"","gn":"Ballad"},{"id":"ABk5JUXFil0","my":"ဒီထက်ပိုပြီးမတတ်နိုင်ဘူး","t":"Di Htet Po Pyi Ma Tat Naing Buu","a":"Sai Htee Saing","d":214,"s":58,"e":83,"g":1,"v":"40M","gn":"Oldies"},{"id":"Kkgtl-Ql1U0","my":"သိပ်သိပ်ချစ်ရတဲ့နွဲ့တင်ရယ်","t":"Theit Theit Chit Ya Tae Nwe Tin Yal","a":"Sai Htee Saing","d":225,"s":61,"e":86,"g":1,"v":"20M","gn":"Oldies"},{"id":"h5vGUd4uJ7I","my":"ချစ်သူလမ်းကြား","t":"Chit Thu Lan Kyar","a":"Sai Htee Saing","d":220,"s":59,"e":84,"g":1,"v":"12M","gn":"Oldies"},{"id":"ErJ9yKbuE7Q","my":"စဉ်းစားပါဦး","t":"Sin Sar Par Ohn","a":"Sai Htee Saing","d":214,"s":58,"e":83,"g":1,"v":"9.4M","gn":"Oldies"},{"id":"6ALgUoCqlyg","my":"အရင်လိုဘဝမျိုး ရောက်ချင်တယ်","t":"A Yin Lo Bawa Myo Yout Chin Tal","a":"Sai Htee Saing","d":269,"s":73,"e":98,"g":1,"v":"5.8M","gn":"Oldies"},{"id":"Z5WMUUa6c6M","my":"ရေလိုက်ငါးလိုက်","t":"Yay Lite Ngar Lite","a":"Sai Htee Saing","d":341,"s":92,"e":117,"g":1,"v":"5.6M","gn":"Oldies"},{"id":"DKhn1jv493c","my":"ချယ်ရီကိုသာပန်ပါကွယ်","t":"Cherry Ko Thar Pan Par Kwel","a":"Sai Htee Saing","d":266,"s":72,"e":97,"g":1,"v":"2.7M","gn":"Oldies"},{"id":"Th-XjqOB4IA","my":"အထာကျတဲ့အချစ်","t":"A Htar Kya Tae A Chit","a":"J-Fire","d":211,"s":57,"e":82,"g":1,"v":"","gn":"Hip hop"},{"id":"3Nh5u-vybak","my":"ဝတ်မှုန်","t":"Wutt Hmone","a":"Khin Maung Toe","d":328,"s":89,"e":114,"g":1,"v":"","gn":"Oldies"},{"id":"ao5TvF-lavg","my":"မင်းမှမင်း","t":"Min Hma Min (Only You)","a":"Lay Phyu","d":265,"s":72,"e":97,"g":1,"v":"","gn":"Rock"},{"id":"JpfXAe1tBKI","my":"သူ့အချစ်","t":"Thu A Chit","a":"Han Htun","d":211,"s":57,"e":82,"g":1,"v":"","gn":"Pop"},{"id":"diUXbk8fw2E","my":"နေရာတိုင်းမှာ","t":"Nay Yar Tine Hmar","a":"Sai Htee Saing","d":205,"s":55,"e":80,"g":1,"v":"","gn":"Oldies"},{"id":"bvWe5_EvteM","my":"အိမ်ပြန်ချိန်","t":"Eain Pyan Chain","a":"Double J","d":143,"s":39,"e":64,"g":1,"v":"","gn":"Hip hop"},{"id":"x4DOO5LOLNs","my":"အပြာရောင်ည","t":"A Pyar Yaung Nya","a":"Myo Gyi","d":214,"s":58,"e":83,"g":1,"v":"","gn":"Ballad"},{"id":"T0Ns19W_bc0","my":"အစမ်းသပ်ခံနှလုံးသား","t":"A San Thet Khan Hna Lone Thar (Live)","a":"Zaw Win Htut","d":254,"s":69,"e":94,"g":1,"v":"","gn":"Oldies"},{"id":"ITrX5jfsD8I","my":"မောင့်ချစ်သူ","t":"Mg Chit Thu","a":"Thar Thar","d":196,"s":53,"e":78,"g":1,"v":"","gn":"Pop"},{"id":"Lpg8v3ZG3A4","my":"ဝှက်ထားတဲ့ကောင်းကင်","t":"Whet Htar Tae Kaung Kin","a":"Big Bag","d":190,"s":51,"e":76,"g":1,"v":"","gn":"Ballad"},{"id":"kK4-Mn5iibs","my":"လေထဲကအိမ်လေး","t":"Lay Htel Ka Eain Lay","a":"Bay Kyaw","d":203,"s":55,"e":80,"g":1,"v":"","gn":"Pop"},{"id":"RYSE3LQPj20","my":"အင်းလေးသူ","t":"Inn Lay Thu","a":"Aung Myint Myat","d":298,"s":80,"e":105,"g":1,"v":"","gn":"Pop"},{"id":"qkMyDUx5irw","my":"Vacation","t":"Vacation","a":"Y Mask","d":161,"s":43,"e":68,"g":1,"v":"","gn":"Hip hop"},{"id":"j8XzcsMrvJI","my":"နှင်းဆီကဗျာ","t":"Hnin Si Kabyar","a":"Floke Rose","d":283,"s":76,"e":101,"g":1,"v":"","gn":"Pop"},{"id":"0YV151nKd3s","my":"Emoji","t":"Emoji","a":"Eternal Gosh","d":182,"s":49,"e":74,"g":1,"v":"","gn":"Hip hop"},{"id":"Rv5698yhg3s","my":"ငါ့ရည်းစားကပိုမိုက်တယ်","t":"Nga Yee Zar Ka Po Mite Tal","a":"Sai Sai Kham Leng ft. Frenzo","d":307,"s":83,"e":108,"g":1,"v":"","gn":"Pop"},{"id":"tCyVoNOT2do","my":"ထာဝရထက်တစ်ရက်ပို","t":"Htar Wa Ya Htet Ta Yet Po","a":"G Fatt","d":245,"s":66,"e":91,"g":1,"v":"","gn":"Hip hop"},{"id":"jQGm5czVJhM","my":"အချစ်ဦး","t":"A Chit Oo","a":"KIRA ft. KiNiCE","d":239,"s":65,"e":90,"g":1,"v":"","gn":"Hip hop"},{"id":"DMI1zHwAPtw","my":"Sugar Daddy","t":"Sugar Daddy","a":"Double J","d":231,"s":62,"e":87,"g":1,"v":"","gn":"Hip hop"},{"id":"-dhcjuyMV7s","my":"အကယ်၍လက်ထပ်ကြတဲ့အခါ","t":"A Kal Ywa Lat Htat Kya Tae A Khar","a":"G Fatt","d":351,"s":95,"e":120,"g":1,"v":"","gn":"Hip hop"},{"id":"ACMRL-ytwNc","my":"letter i","t":"letter i","a":"zenith","d":171,"s":46,"e":71,"g":1,"v":"","gn":"Hip hop"},{"id":"1SQLXUH4JSc","my":"မင်းနဲ့","t":"Min Nae","a":"Nay Min Eain & Jewel","d":238,"s":64,"e":89,"g":1,"v":"","gn":"Pop"},{"id":"aUY4WRTXEME","my":"မင်း","t":"Min","a":"Htoo Al Lin & Mee Mee Khel","d":218,"s":59,"e":84,"g":1,"v":"","gn":"Pop"},{"id":"X7M9RLn5I-A","my":"Lost in Universe","t":"Lost in Universe","a":"Team 143","d":309,"s":83,"e":108,"g":1,"v":"","gn":"Hip hop"},{"id":"VndS4W3-1T0","my":"လေပြေ","t":"Lay Pyay (Live)","a":"Zaw Win Htut","d":167,"s":45,"e":70,"g":1,"v":"","gn":"Oldies"},{"id":"-8wNEBjq_yk","my":"ထာဝရထက်တစ်ရက်ပိုချစ်မယ်","t":"Htar Wa Ya Htet Ta Yet Po Chit Mal","a":"Poe Phyu Phyu","d":288,"s":78,"e":103,"g":1,"v":"","gn":"Pop"},{"id":"2xmeEaQJN6g","my":"မင်းသိဖို့ကောင်းတယ်","t":"Min Thi Pho Kaung Tal (Live)","a":"Myo Gyi","d":188,"s":51,"e":76,"g":1,"v":"","gn":"Ballad"},{"id":"bKj8nrxvWFQ","my":"နောက်ဆုံးရင်ခွင်","t":"Nout Sone Yin Khwin","a":"R Zarni","d":259,"s":70,"e":95,"g":1,"v":"","gn":"Ballad"},{"id":"LT9cv6mGLdA","my":"အရိုးသားဆုံး စိတ်ကူး","t":"A Yoe Thar Sone Sate Ku","a":"Lynn Lynn","d":167,"s":45,"e":70,"g":1,"v":"","gn":"Ballad"},{"id":"FE1MenXYBIQ","my":"ပြန်တွေးကြည့်","t":"Pyan Twe Kyi","a":"Moe Moe","d":214,"s":58,"e":83,"g":1,"v":"","gn":"Pop"},{"id":"WmaeO6II1iY","my":"ခွင့်ပြုတယ်ခွင့်လွှတ်တယ်","t":"Khwint Pyu Tal Khwint Hlut Tal","a":"R Zarni","d":221,"s":60,"e":85,"g":1,"v":"","gn":"Ballad"},{"id":"BKkcSHQhdrE","my":"ကယ်တင်ခြင်း","t":"Kel Tin Chin","a":"SHE","d":242,"s":65,"e":90,"g":1,"v":"","gn":"Pop"},{"id":"8OJ8S4Mb8Hw","my":"ကောင်မလေး","t":"Kaung Ma Lay","a":"G Lay","d":268,"s":72,"e":97,"g":1,"v":"","gn":"Pop"},{"id":"9CZgp0plxt8","my":"အကြင်နာည","t":"A Kyin Nar Nya","a":"J-Fire","d":303,"s":82,"e":107,"g":1,"v":"","gn":"Hip hop"},{"id":"RNXdBGY5eXQ","my":"မဝေးဘူး","t":"Ma Way Buu","a":"Hlwan Paing","d":193,"s":52,"e":77,"g":1,"v":"","gn":"Ballad"},{"id":"mEOVdH6AIM8","my":"ပျားရည်","t":"Pyar Yay (Live)","a":"Zaw Win Htut","d":289,"s":78,"e":103,"g":1,"v":"","gn":"Oldies"},{"id":"t1N5hXeFSDo","my":"","t":"Nga Bawa","a":"Yadanar Phyu Phyu Aung","d":249,"s":67,"e":92,"g":1,"v":"","gn":"Pop"},{"id":"YU0LjtvLLjw","my":"come here","t":"Come Here","a":"zenith","d":161,"s":43,"e":68,"g":1,"v":"","gn":"Hip hop"},{"id":"EbP0v8FA5JM","my":"မင်းကလွဲရင်","t":"Min Ka Lwel Yin","a":"Mee Mee Win Phay","d":221,"s":60,"e":85,"g":1,"v":"","gn":"Pop"},{"id":"Z69wvDZwiKI","my":"အချစ်များသူ့ဆီမှာ","t":"A Chit Myar Thu Si Hmar","a":"Zaw Win Htut","d":198,"s":53,"e":78,"g":1,"v":"","gn":"Oldies"},{"id":"vC2QG6H1WEU","my":"နှေးသွားတယ်","t":"Hnay Thwar Tal (Slow)","a":"Htet Yan","d":221,"s":60,"e":85,"g":1,"v":"","gn":"Pop"},{"id":"923yrQc5CE0","my":"တစ်ရွာသားနဲ့ ပဝါပါး","t":"Ta Ywar Thar Nae Pa War Par","a":"Sai Sai Maw","d":274,"s":74,"e":99,"g":1,"v":"","gn":"Pop"},{"id":"YpsRoHHuIhg","my":"ရှိသည်ဖြစ်သည်ချစ်သည်","t":"Shi Thi Phyit Thi Chit Thi","a":"Chan Chan","d":267,"s":72,"e":97,"g":1,"v":"","gn":"Pop"},{"id":"zT-UJoOMerE","my":"တိုးတိုးလေးပြောပါ","t":"Toe Toe Lay Pyaw Par","a":"Phoe Kar","d":253,"s":68,"e":93,"g":1,"v":"","gn":"Pop"},{"id":"-hlMxg841UA","my":"မဝေးတဲ့ချစ်ခြင်း","t":"Ma Way Tae Chit Chin","a":"N Kai Yar","d":264,"s":71,"e":96,"g":1,"v":"","gn":"Pop"},{"id":"KYEz-A5tnmA","my":"ရှင်ဘုရင်လေး","t":"Shin Ba Yin Lay","a":"Ni Ni Khin Zaw","d":235,"s":63,"e":88,"g":1,"v":"","gn":"Pop"},{"id":"7mQq2VNRGp4","my":"မင်းနဲ့ပတ်သက်ရင်","t":"Min Nae Pat Thet Yin","a":"Raymond (Idiots)","d":288,"s":78,"e":103,"g":1,"v":"","gn":"Rock"},{"id":"5TBOvRAWQCo","my":"ပထမဆုံးနေ့","t":"Pa Hta Ma Sone Nay","a":"Khaing Zar & May Swe","d":199,"s":54,"e":79,"g":1,"v":"","gn":"Oldies"},{"id":"WCMEA0vaSg4","my":"မင်းတစ်ယောက်သာ","t":"Min Ta Yout Thar","a":"Nay Myo","d":191,"s":52,"e":77,"g":1,"v":"","gn":"Pop"},{"id":"Xi1_Ri2M9r0","my":"ညှို့နိုင်လွန်းတဲ့ ကျွန်မချစ်သူ","t":"Hnyo Naing Lun Tae Kya Ma Chit Thu","a":"Chan Chan","d":291,"s":79,"e":104,"g":1,"v":"","gn":"Pop"},{"id":"dckHfA8P1iQ","my":"နင်","t":"Nin","a":"OASIX x NADI","d":224,"s":60,"e":85,"g":1,"v":"","gn":"Rock"},{"id":"JUUwgZORbq8","my":"သူသိပါကွယ်","t":"Thu Thi Par Kwel","a":"Zaw Paing","d":184,"s":50,"e":75,"g":1,"v":"","gn":"Pop"},{"id":"O5IGY7-niVg","my":"နှစ်ကိုယ်တူ","t":"Hnit Ko Tu","a":"Yaw Yazt, Yarwana & Min Thant","d":234,"s":63,"e":88,"g":1,"v":"","gn":"Pop"},{"id":"vkWDR6-00HE","my":"ရင်ခုန်ရလွန်းလို့","t":"Yin Khon Ya Lun Loh (Live)","a":"Zaw Paing","d":275,"s":74,"e":99,"g":1,"v":"","gn":"Pop"}];
 {
-const PER=8,ROUNDS=Math.min(8,Math.floor(SONGS.length/PER)),$=s=>document.querySelector(s),app=$('#app');
+const PER=8,$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let fix={};try{fix=JSON.parse(localStorage.getItem('sos-fix')||'{}')}catch(e){}
 const clip=s=>{const f=fix[s.id];return f?{s:f[0],e:f[1]}:{s:s.s,e:s.e}};
+const byId=id=>SONGS.find(s=>s.id===id);
 let st={phase:'start',round:0,cards:[],saved:[],used:[],tuning:false};
-let player=null,ytReady=false,ytFailed=false,playing=null,timer=null,bad=new Set();
+let ytReady=false,ytFailed=false,playing=null,timer=null,bad=new Set(),busy=false;
+const P={},armed={};let prepKey='';
+const art=s=>s.a.split(/ ft\.| &|,| \(| x /)[0].trim();
 
 function pick(){
-  const pool=SONGS.filter(s=>!st.used.includes(s.id)&&!bad.has(s.id)).sort(()=>Math.random()-.5);
-  const out=[],titles=new Set(),perA={},perG={},art=s=>s.a.split(/ ft\.| &|,| \(/)[0];
-  for(const cap of [1,2,3,99])for(const s of pool){if(out.length===PER)break;if(out.includes(s.id)||titles.has(s.my))continue;
-    if((perG[s.gn]||0)>=cap||(perA[art(s)]||0)>=Math.max(cap,2))continue;out.push(s.id);titles.add(s.my);perG[s.gn]=(perG[s.gn]||0)+1;perA[art(s)]=(perA[art(s)]||0)+1}
+  let pool=SONGS.filter(s=>!st.used.includes(s.id)&&!bad.has(s.id));
+  if(pool.length<PER){const last=new Set(st.cards);st.used=[];pool=SONGS.filter(s=>!last.has(s.id)&&!bad.has(s.id))}
+  pool.sort(()=>Math.random()-.5);
+  const out=[],titles=new Set(),perA={},perG={},G=[...new Set(SONGS.map(s=>s.gn))].length;
+  for(const cap of [Math.ceil(PER/G),Math.ceil(PER/G)+1,PER])for(const s of pool){
+    if(out.length===PER)break;if(out.includes(s.id)||titles.has(s.t))continue;
+    if((perG[s.gn]||0)>=cap||(perA[art(s)]||0)>=(cap===PER?2:1))continue;
+    out.push(s.id);titles.add(s.t);perG[s.gn]=(perG[s.gn]||0)+1;perA[art(s)]=(perA[art(s)]||0)+1}
   st.used.push(...out);return out;
 }
 function start(){st={phase:'play',round:1,cards:[],saved:[],used:[],tuning:st.tuning};st.cards=pick();snap();render()}
-const byId=id=>SONGS.find(s=>s.id===id);
+function finish(){stop();st.phase='end';snap();render()}
+const thumb=id=>`https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg`;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
 
 function render(){
   stop();
   if(st.phase==='start'){
-    app.innerHTML=`<p class="rules"><b>How a game works (first draft, rules may change):</b> ${ROUNDS} rounds. Each round shows ${PER} songs. Press Play to hear about 25 seconds of each chorus, then press Save on your favourite. The other seven are lost. At the end you get the ${ROUNDS} songs you saved.</p>
-    ${ytFailed?`<p class="note">Clips can't play inside this page, so each Play button opens the song on YouTube at the chorus instead.</p>`:''}
-    <p><button class="big" id="go">Start game</button></p>
-    <p class="tag">${SONGS.length} songs so far. Clip start times are guesses for now.</p>`;
+    app.innerHTML=`<div class="center"><h1>Save One Song<span>မြန်မာသီချင်း တစ်ပုဒ်ပဲ ကယ်ပါ</span></h1>
+    <p>Every round brings ${PER} Burmese songs from different genres and eras. Tap a cover to hear its chorus, then save the one you love most. Play as many rounds as you like, then press Finish to see the songs you saved.</p>
+    <p><button class="big" id="go">Start</button></p><p style="font-size:14px">${SONGS.length} songs so far. More are on the way.</p></div>`;
     $('#go').onclick=start;return;
   }
   if(st.phase==='end'){
-    app.innerHTML=`<div class="end"><h2>Your saved songs</h2><ol>${st.saved.map(id=>{const s=byId(id);return `<li><span class="my">${esc(s.my)}</span><br><b>${esc(s.t)}</b> <span class="a">· ${esc(s.a)}</span> · <a href="https://www.youtube.com/watch?v=${esc(s.id)}" target="_blank" rel="noopener">YouTube</a></li>`}).join('')}</ol>
-    <p><button class="big" id="go">Play again</button></p></div>${tunePanel()}`;
-    $('#go').onclick=start;bindTune();return;
+    app.innerHTML=`<div class="center"><h1>Your songs</h1><p>${st.saved.length} saved over ${st.saved.length} round${st.saved.length===1?'':'s'}.</p>
+    <ol class="list">${st.saved.map(id=>{const s=byId(id);return `<li><img alt="" src="${thumb(id)}"><div><div class="my">${esc(s.my||s.t)}</div><div class="a">${esc(s.t)} · ${esc(s.a)}</div><a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Full song on YouTube</a></div></li>`}).join('')}</ol>
+    <p><button class="big" id="go">Play again</button></p></div>`;
+    $('#go').onclick=start;return;
   }
-  app.innerHTML=`<div class="bar"><div><b>Round ${st.round} of ${ROUNDS}</b><div class="dots">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<st.round-1?'on':i===st.round-1?'now':''}"></i>`).join('')}</div></div>
-  <label class="tag"><input type="checkbox" id="tg" ${st.tuning?'checked':''}> Fix clip times</label></div>
-  ${ytFailed?`<p class="note">Clips open on YouTube at the chorus because this page can't play them inline.</p>`:''}
-  <div class="grid ${st.tuning?'tuning':''}">${st.cards.map(cardHTML).join('')}</div>${st.tuning?tunePanel():''}`;
-  $('#tg').onchange=e=>{st.tuning=e.target.checked;snap();render()};
+  app.innerHTML=`<div class="top"><div class="brand">Save One <b>Song</b><span>မြန်မာသီချင်း တစ်ပုဒ်ပဲ ကယ်ပါ</span></div>
+    <span class="pill">Saved <span class="count">${st.saved.length}</span></span>
+    <button class="pill gold" id="fin">Finish</button></div>
+  <div class="round"><h2>Round ${st.round}</h2><p>Hear them all, then save one. The rest are gone.</p></div>
+  <div class="grid ${st.tuning?'tuning':''}">${st.cards.map(cardHTML).join('')}</div>
+  <div class="foot"><button id="tg">${st.tuning?'Done fixing clips':'Clip starts in the wrong place? Fix clip times'}</button>${st.tuning?tunePanel():''}</div>`;
+  $('#fin').onclick=finish;
+  $('#tg').onclick=()=>{st.tuning=!st.tuning;snap();render()};
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
   app.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save));
   app.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>nudge(b.dataset.id,+b.dataset.nudge));
-  bindTune();prep(st.cards);
+  const c=$('#cp');if(c)c.onclick=()=>{navigator.clipboard?.writeText(JSON.stringify(fix)).then(()=>c.textContent='Copied',()=>{$('#fx').select();c.textContent='Select the text and copy it'})};
+  prep(st.cards);
 }
 function cardHTML(id){
   const s=byId(id),c=clip(s),m=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
-  const yt=`https://www.youtube.com/watch?v=${esc(s.id)}&t=${c.s}s`;
-  return `<article class="card" id="c-${esc(id)}">
-  <div class="thumb"><img alt="" src="https://i.ytimg.com/vi/${esc(s.id)}/hqdefault.jpg" onerror="this.remove()"></div>
-  <p class="my">${esc(s.my)}</p><p class="t">${esc(s.t)}</p><p class="a">${esc(s.a)}</p><p class="tag">${esc(s.gn||'')}</p>
-  <div class="prog"><b id="p-${esc(id)}"></b></div>
-  <div class="tune">Clip ${m(c.s)} to ${m(c.e)} ${fix[id]?'(fixed)':'(guess)'}
-   <button data-nudge="-5" data-id="${esc(id)}">−5s</button><button data-nudge="5" data-id="${esc(id)}">+5s</button></div>
-  <div class="row">${ytFailed?`<a class="btn" href="${yt}" target="_blank" rel="noopener">▶ Chorus on YouTube</a>`:`<button data-play="${esc(id)}">▶ Play</button>`}
-  <button class="save" data-save="${esc(id)}">Save this one</button></div></article>`;
+  const yt=`https://www.youtube.com/watch?v=${esc(id)}&t=${c.s}s`;
+  return `<article class="card ${bad.has(id)?'bad':''}" id="c-${esc(id)}">
+  <div class="cover"><img alt="" src="${thumb(id)}">${ytFailed?`<a class="pl" href="${yt}" target="_blank" rel="noopener" aria-label="Play on YouTube">${PLAY}</a>`:`<button class="pl" data-play="${esc(id)}" aria-label="Play chorus">${PLAY}</button>`}<div class="ring"><b id="p-${esc(id)}"></b></div></div>
+  <p class="my">${esc(s.my||s.t)}</p>${s.my?`<p class="t">${esc(s.t)}</p>`:''}<p class="a">${esc(s.a)}</p><span class="gn">${esc(s.gn)}</span>
+  <div class="tune">${m(c.s)}–${m(c.e)} ${fix[id]?'(fixed)':'(guess)'}<button data-nudge="-5" data-id="${esc(id)}">−5s</button><button data-nudge="5" data-id="${esc(id)}">+5s</button></div>
+  <button class="save" data-save="${esc(id)}">SAVE</button></article>`;
 }
-function tunePanel(){
-  const n=Object.keys(fix).length;
-  return `<div class="note" style="margin-top:16px"><b>Clip fixes on this device: ${n}</b><br>When a clip misses the chorus, use −5s / +5s until it starts right. Then copy the fixes and paste them in the chat so they go into the song list.
-  <p><button id="cp">Copy fixes</button> <button id="clr">Clear fixes</button></p><textarea id="fx" readonly>${esc(JSON.stringify(fix))}</textarea></div>`;
-}
-function bindTune(){const c=$('#cp'),r=$('#clr');if(c)c.onclick=()=>{navigator.clipboard?.writeText(JSON.stringify(fix)).then(()=>c.textContent='Copied',()=>{$('#fx').select();c.textContent='Select and copy the text'})};if(r)r.onclick=()=>{fix={};saveFix();render()}}
-function saveFix(){try{localStorage.setItem('sos-fix',JSON.stringify(fix))}catch(e){}}
-function nudge(id,d){const s=byId(id),c=clip(s),ns=Math.max(0,c.s+d);fix[id]=[ns,ns+(c.e-c.s)];saveFix();const was=playing===id;render();try{P[id].seekTo(ns,true);P[id].pauseVideo()}catch(e){}if(!ytFailed)play(id)}
+function tunePanel(){return `<p>Use −5s and +5s on a card until the clip starts on the chorus. Then copy the fixes and paste them in the chat.</p><p><button class="pill" id="cp">Copy fixes (${Object.keys(fix).length})</button></p><textarea id="fx" readonly>${esc(JSON.stringify(fix))}</textarea>`}
+function nudge(id,d){const c=clip(byId(id)),ns=Math.max(0,c.s+d);fix[id]=[ns,ns+(c.e-c.s)];try{localStorage.setItem('sos-fix',JSON.stringify(fix))}catch(e){}render();try{P[id].seekTo(ns,true)}catch(e){}play(id)}
 function save(id){
-  stop();st.saved.push(id);
+  if(busy)return;busy=true;stop();st.saved.push(id);
   app.querySelectorAll('.card').forEach(el=>el.classList.add(el.id==='c-'+id?'saved':'gone'));
-  app.querySelectorAll('button').forEach(b=>b.disabled=true);
-  setTimeout(()=>{if(st.round>=ROUNDS)st.phase='end';else{st.round++;st.cards=pick()}snap();render()},900);
-  snap();
+  setTimeout(()=>{busy=false;st.round++;st.cards=pick();snap();render();scrollTo({top:0,behavior:'smooth'})},800);
 }
-const P={},armed={};let prepKey='';
 function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f)f.style.display=k===id?'block':'none'}}
 function prep(ids){
   if(!ytReady||ytFailed)return;const key=ids.join();if(key===prepKey)return;prepKey=key;
   for(const k in P){try{P[k].destroy()}catch(e){}delete P[k];delete armed[k]}
   $('#yt').innerHTML='';
-  ids.forEach(id=>{const s=byId(id),c=clip(s),d=document.createElement('div');d.id='yp-'+id;$('#yt').appendChild(d);
-    P[id]=new YT.Player(d.id,{width:240,height:135,videoId:id,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,start:c.s,origin:location.origin,widget_referrer:location.href},events:{
-      onReady:e=>{try{e.target.mute();e.target.seekTo(c.s,true);e.target.playVideo()}catch(x){}},
+  ids.forEach((id,i)=>{const s=byId(id),d=document.createElement('div');d.id='yp-'+id;$('#yt').appendChild(d);
+    setTimeout(()=>{if(prepKey!==key)return;
+    P[id]=new YT.Player(d.id,{width:200,height:113,videoId:id,host:'https://www.youtube.com',playerVars:{playsinline:1,controls:0,start:clip(s).s,origin:location.origin,widget_referrer:location.href},events:{
+      onReady:e=>{try{if(playing===id){e.target.unMute();e.target.seekTo(clip(s).s,true);e.target.playVideo();vis(id)}else{e.target.mute();e.target.seekTo(clip(s).s,true);e.target.playVideo()}}catch(x){}},
       onStateChange:e=>{if(e.data===1&&!armed[id]){armed[id]=1;if(playing!==id){e.target.pauseVideo();e.target.seekTo(clip(s).s,true)}e.target.unMute()}},
-      onError:e=>{bad.add(id);if(playing===id)stop();const el=$('#c-'+CSS.escape(id));if(el&&!el.dataset.bad){el.dataset.bad=1;el.querySelector('.a').textContent+=' · this video will not play here (code '+e.data+')'}}
-    }})});
+      onError:e=>{bad.add(id);if(playing===id)stop();const el=$('#c-'+CSS.escape(id));if(el){el.classList.add('bad');const a=el.querySelector('.a');if(!a.dataset.bad){a.dataset.bad=1;a.textContent+=' · can’t play here'}}}
+    }})},i*150)});
   vis(null);
 }
 function play(id){
-  const p=P[id];if(!p||!p.playVideo){return}
   if(playing===id){stop();return}
-  stop();const s=byId(id),c=clip(s);playing=id;
+  stop();const s=byId(id),c=clip(s),p=P[id];playing=id;
   $('#c-'+CSS.escape(id))?.classList.add('playing');
-  const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b)b.textContent='■ Stop';
+  const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b)b.innerHTML=STOP;
   $('#yt').classList.add('on');vis(id);
-  try{p.unMute();p.setVolume(100);if(Math.abs(p.getCurrentTime()-c.s)>1.5)p.seekTo(c.s,true);p.playVideo()}catch(e){}
-  timer=setInterval(()=>{let t=0;try{t=p.getCurrentTime()}catch(e){}const q=Math.min(1,Math.max(0,(t-c.s)/(c.e-c.s)));const bar=$('#p-'+CSS.escape(id));if(bar)bar.style.width=(q*100)+'%';if(t>=c.e-.2)stop()},250);
+  if(p&&p.playVideo){try{p.unMute();p.setVolume(100);if(Math.abs(p.getCurrentTime()-c.s)>1.5)p.seekTo(c.s,true);p.playVideo()}catch(e){}}
+  timer=setInterval(()=>{const q=P[id];if(!q||!q.getCurrentTime)return;let t=0;try{t=q.getCurrentTime()}catch(e){}const r=Math.min(1,Math.max(0,(t-c.s)/(c.e-c.s)));const bar=$('#p-'+CSS.escape(id));if(bar)bar.style.width=(r*100)+'%';if(t>=c.e-.2)stop()},250);
 }
 function stop(){
   if(timer)clearInterval(timer);timer=null;
   const id=playing;playing=null;
-  if(id){$('#c-'+CSS.escape(id))?.classList.remove('playing');const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b)b.textContent='▶ Play';
+  if(id){$('#c-'+CSS.escape(id))?.classList.remove('playing');const b=app.querySelector(`[data-play="${CSS.escape(id)}"]`);if(b)b.innerHTML=PLAY;
     const p=P[id];try{p.pauseVideo();p.seekTo(clip(byId(id)).s,true)}catch(e){}}
   $('#yt')?.classList.remove('on');
 }
@@ -162,8 +171,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>st)}
 window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(st.phase==='play')prep(st.cards)};
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';tag.onerror=()=>{ytFailed=true;render()};document.body.appendChild(tag);
 setTimeout(()=>{if(!ytReady&&!ytFailed){ytFailed=true;render()}},8000);
-const boot=d=>{if(d&&d.phase){st=d}render()};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+render();
 }
 </script>
 </body>
