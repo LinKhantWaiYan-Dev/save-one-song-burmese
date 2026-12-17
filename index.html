@@ -70,7 +70,7 @@ textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px
 .my,.t,.a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.top{display:flex}.top .round{order:3;width:100%}.acts{margin-left:auto}}
 @media(min-width:901px) and (min-height:520px){
- body{overflow:hidden}
+ body.lock{overflow:hidden}
  .game{height:100vh;height:100dvh;display:flex;flex-direction:column}
  .game .top{padding:10px 20px;flex:none}
  .game .grid{flex:1;min-height:0;max-width:none;width:100%;grid-template-rows:repeat(2,minmax(0,1fr));padding:0 20px 6px;gap:14px}
@@ -197,7 +197,8 @@ const thumb=id=>`https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg`;
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 
 let ovKd=null,resTop=null;function closeOv(){document.getElementById('ov')?.remove();if(ovKd)document.removeEventListener('keydown',ovKd);ovKd=null}
-function render(){
+function render(){r0();document.body.classList.toggle('lock',/^game/.test(app.className)&&!st.tuning)}
+function r0(){
   closeOv();stop();app.className='';
   if(st.phase==='start'){
     const ids=[...SONGS].sort(()=>Math.random()-.5).map(x=>x.id),lane=k=>{const a=ids.slice(k*14,k*14+14);return `<div class="lane">${[...a,...a].map(id=>`<img alt="" loading="lazy" src="${thumb(id)}">`).join('')}</div>`};
