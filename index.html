@@ -77,6 +77,17 @@ textarea{width:100%;min-height:80px;background:#0006;color:var(--ink);border:1px
  .game.tuneon{height:auto}.game.tuneon .grid{grid-template-rows:none}.game.tuneon .cover{aspect-ratio:1}
  body:has(.tuneon){overflow:auto}
 }
+
+.results .card{opacity:.55}.results .card.saved,.results .card.topc{opacity:1}
+.results .card.topc{border-color:var(--gold)}.results .card.saved{border-color:var(--red)}
+.res{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.bar{height:12px;border-radius:6px;background:#0008;overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s ease-out}
+.saved .bar b{background:var(--red)}
+.pc{font:800 20px Figtree;color:var(--gold)}
+.you,.crown{grid-column:1/-1;font-size:13px;font-weight:700}.you{color:var(--red)}.crown{color:var(--gold)}
+.pill.next{background:var(--red);border-color:var(--red);color:#fff;animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 6px #ff5a4f55}}
+@media(prefers-reduced-motion:reduce){.bar b{transition:none}.pill.next{animation:none}}
 </style>
 </head>
 <body>
@@ -150,10 +161,24 @@ function cardHTML(id){
 }
 function tunePanel(){return `<p>Use −5s and +5s on a card until the clip starts on the chorus. Then copy the fixes and paste them in the chat.</p><p><button class="pill" id="cp">Copy fixes (${Object.keys(fix).length})</button></p><textarea id="fx" readonly>${esc(JSON.stringify(fix))}</textarea>`}
 function nudge(id,d){const c=clip(byId(id)),ns=Math.max(0,c.s+d);fix[id]=[ns,ns+(c.e-c.s)];try{localStorage.setItem('sos-fix',JSON.stringify(fix))}catch(e){}render();try{P[id].seekTo(ns,true)}catch(e){}play(id)}
+const views=s=>{const m=/([\d.]+)\s*([KM]?)/.exec(s.v||'');return m?+m[1]*(m[2]==='M'?1e6:m[2]==='K'?1e3:1):3e6};
+function demoPct(ids,mine){
+  const w=ids.map(id=>Math.sqrt(views(byId(id)))*(0.5+Math.random()));
+  const tot=w.reduce((a,b)=>a+b,0);const p=w.map(x=>Math.max(1,Math.round(x/tot*100)));
+  const d=100-p.reduce((a,b)=>a+b,0);p[p.indexOf(Math.max(...p))]+=d;return Object.fromEntries(ids.map((id,k)=>[id,p[k]]));
+}
 function save(id){
-  if(busy)return;busy=true;stop();st.saved.push(id);
-  app.querySelectorAll('.card').forEach(el=>el.classList.add(el.id==='c-'+id?'saved':'gone'));
-  setTimeout(()=>{busy=false;st.round++;st.cards=pick();snap();render();scrollTo({top:0,behavior:'smooth'})},800);
+  if(busy)return;busy=true;st.saved.push(id);snap();
+  const pct=demoPct(st.cards,id),top=st.cards.reduce((a,b)=>pct[b]>pct[a]?b:a);
+  app.querySelector('.grid').classList.add('results');
+  app.querySelectorAll('.card').forEach(el=>{const cid=el.id.slice(2);el.classList.add(cid===id?'saved':'other');if(cid===top)el.classList.add('topc');
+    const b=el.querySelector('.save');b.outerHTML=`<div class="res"><div class="bar"><b style="--w:${pct[cid]}%"></b></div><span class="pc" data-to="${pct[cid]}">0%</span>${cid===id?'<span class="you">Your save</span>':''}${cid===top?'<span class="crown">Most saved</span>':''}</div>`});
+  requestAnimationFrame(()=>app.querySelectorAll('.bar b').forEach(b=>b.style.width=b.style.getPropertyValue('--w')));
+  const t0=performance.now();(function tick(){const k=Math.min(1,(performance.now()-t0)/1200);app.querySelectorAll('.pc').forEach(e=>e.textContent=Math.round(e.dataset.to*k)+'%');if(k<1)requestAnimationFrame(tick)})();
+  const r=app.querySelector('.round p');if(r)r.innerHTML='Demo numbers for now, not real players yet';
+  const f=$('#fin');const n=document.createElement('button');n.className='pill next';n.id='nx';n.textContent='Next round →';f.before(n);
+  n.onclick=()=>{busy=false;stop();st.round++;st.cards=pick();snap();render();scrollTo({top:0})};
+  play(top);
 }
 function vis(id){for(const k in P){const f=P[k].getIframe?.();if(f)f.style.display=k===id?'block':'none'}}
 function prep(ids){
